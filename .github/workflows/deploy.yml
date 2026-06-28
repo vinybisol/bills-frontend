@@ -18,22 +18,19 @@ jobs:
       - run: npm ci
 
       # Inject the real production config from repository secrets (no secrets in git).
+      # Secrets are passed as env vars and substituted with envsubst — they never get
+      # interpolated into the shell script text, avoiding quoting/injection issues.
       - name: Generate production environment
+        env:
+          FIREBASE_API_KEY: ${{ secrets.FIREBASE_API_KEY }}
+          FIREBASE_AUTH_DOMAIN: ${{ secrets.FIREBASE_AUTH_DOMAIN }}
+          FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
+          FIREBASE_APP_ID: ${{ secrets.FIREBASE_APP_ID }}
+          API_BASE_URL: ${{ secrets.API_BASE_URL }}
         run: |
-          cat > src/environments/environment.ts <<'EOF'
-          import type { AppEnvironment } from './environment.types';
-
-          export const environment: AppEnvironment = {
-            production: true,
-            firebase: {
-              apiKey: '${{ secrets.FIREBASE_API_KEY }}',
-              authDomain: '${{ secrets.FIREBASE_AUTH_DOMAIN }}',
-              projectId: '${{ secrets.FIREBASE_PROJECT_ID }}',
-              appId: '${{ secrets.FIREBASE_APP_ID }}',
-            },
-            apiBaseUrl: '${{ secrets.API_BASE_URL }}',
-          };
-          EOF
+          envsubst \
+            < src/environments/environment.template.ts \
+            > src/environments/environment.ts
 
       - name: Build (production)
         run: npx ng build --configuration=production
