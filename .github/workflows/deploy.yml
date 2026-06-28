@@ -1,0 +1,47 @@
+name: Deploy to Firebase Hosting
+
+on:
+  push:
+    branches: [develop]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      # Inject the real production config from repository secrets (no secrets in git).
+      - name: Generate production environment
+        run: |
+          cat > src/environments/environment.ts <<'EOF'
+          import type { AppEnvironment } from './environment.types';
+
+          export const environment: AppEnvironment = {
+            production: true,
+            firebase: {
+              apiKey: '${{ secrets.FIREBASE_API_KEY }}',
+              authDomain: '${{ secrets.FIREBASE_AUTH_DOMAIN }}',
+              projectId: '${{ secrets.FIREBASE_PROJECT_ID }}',
+              appId: '${{ secrets.FIREBASE_APP_ID }}',
+            },
+            apiBaseUrl: '${{ secrets.API_BASE_URL }}',
+          };
+          EOF
+
+      - name: Build (production)
+        run: npx ng build --configuration=production
+
+      - name: Deploy to Firebase Hosting
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          projectId: ${{ secrets.FIREBASE_PROJECT_ID }}
+          channelId: live
