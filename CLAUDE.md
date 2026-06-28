@@ -1,0 +1,53 @@
+# CLAUDE.md — Frontend (Orçamento Pessoal)
+
+App web mobile-first do sistema de orçamento pessoal. Este arquivo define como os agentes devem trabalhar neste repositório. **Siga estas regras em toda tarefa.**
+
+## Stack
+
+- Angular (mobile-first)
+- Autenticação: Firebase Auth (login no front; o token é enviado à API, que valida)
+- Deploy: Firebase Hosting
+
+## Agente e skills
+
+- **Sempre** use as skills de `angular-expert` para tarefas de código deste repo.
+
+## Testes (obrigatório)
+
+- **Toda** tarefa que adiciona ou altera comportamento deve incluir **testes unitários** (componentes, serviços, lógica).
+- **Nunca** abra um PR com testes falhando ou sem cobertura para o que foi implementado.
+- Rode toda a suíte de testes **antes** de abrir qualquer PR. PR só é aberto com a suíte verde.
+
+## Git flow
+
+- Branches permanentes: `main` (produção) e `develop` (integração).
+- **Todo trabalho** acontece em branch própria a partir de `develop`:
+  - Padrão: `claude/feat/[nome-da-implementacao]` (kebab-case, descritivo).
+- PRs são abertos **de** `claude/feat/...` **para** `develop`.
+- `main` recebe merge apenas a partir de `develop` em releases (não direto de feature).
+
+## Ciclo de trabalho por issue
+
+1. Selecione a issue atribuída (ou a próxima da fila de onboarding).
+2. Crie a branch `claude/feat/[nome]` a partir de `develop`.
+3. Implemente, com testes unitários.
+4. Rode os testes — só prossiga se tudo passar.
+5. Faça commit e push da branch.
+6. Abra o PR para `develop`, referenciando a issue (`Closes #<n>`).
+7. **Pare e aguarde a aprovação humana do PR.** Não faça merge sozinho.
+8. Após o PR ser aprovado e mergeado, a issue é fechada.
+9. Pegue a próxima issue e repita.
+
+## Convenções
+
+- Mobile-first em todas as telas (o uso principal é no celular).
+- Estado de autenticação gerenciado via Firebase; rotas protegidas por guard.
+- Chamadas à API sempre com o token Firebase no header.
+- Componentes pequenos e testáveis; lógica de dados em serviços.
+
+## Contexto de domínio (resumo — ver escopo completo)
+
+- Conceito central: cada item (conta/receita) tem um molde que projeta lançamentos mensais com previsto, real e status (pago/recebido).
+- Navegação por mês (passado real, presente, futuro previsto).
+- Dashboard: saldo do mês, previsto vs real, e painel "quanto cada pessoa me deve".
+- Contas compartilhadas: ação em lote para marcar várias como recebidas.
