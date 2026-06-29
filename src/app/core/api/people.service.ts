@@ -20,15 +20,15 @@ export interface PersonInput {
  * so every call here is already authenticated.
  *
  * Contract:
- * - `GET    /people`      → only active people
- * - `POST   /people`      → created person
- * - `PATCH  /people/:id`  → updated person
- * - `DELETE /people/:id`  → soft delete (server flips `active` to false)
+ * - `GET    /persons`      → only active people
+ * - `POST   /persons`      → created person
+ * - `PUT    /persons/:id`  → updated person
+ * - `DELETE /persons/:id`  → soft delete (server flips `active` to false)
  */
 @Injectable({ providedIn: 'root' })
 export class PeopleService {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = `${environment.apiBaseUrl}/people`;
+  private readonly baseUrl = `${environment.apiBaseUrl}/persons`;
 
   /** Lists active people. */
   list(): Observable<Person[]> {
@@ -42,7 +42,7 @@ export class PeopleService {
 
   /** Updates an existing person. */
   update(id: string, input: PersonInput): Observable<Person> {
-    return this.http.patch<Person>(`${this.baseUrl}/${id}`, input);
+    return this.http.put<Person>(`${this.baseUrl}/${id}`, input);
   }
 
   /** Soft-deletes (deactivates) a person. */
