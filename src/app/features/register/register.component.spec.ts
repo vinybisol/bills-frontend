@@ -25,7 +25,12 @@ describe('RegisterComponent', () => {
 
   it('does not register when passwords do not match', async () => {
     const component = createComponent().componentInstance;
-    component.form.setValue({ email: 'a@b.com', password: 'secret1', confirm: 'other1' });
+    component.form.setValue({
+      name: 'Ana',
+      email: 'a@b.com',
+      password: 'secret1',
+      confirm: 'other1',
+    });
 
     await component.submit();
 
@@ -33,13 +38,28 @@ describe('RegisterComponent', () => {
     expect(authMock.register).not.toHaveBeenCalled();
   });
 
-  it('registers and navigates home on a valid submit', async () => {
+  it('does not register when the name is missing', async () => {
     const component = createComponent().componentInstance;
-    component.form.setValue({ email: 'a@b.com', password: 'secret1', confirm: 'secret1' });
+    component.form.setValue({ name: '', email: 'a@b.com', password: 'secret1', confirm: 'secret1' });
 
     await component.submit();
 
-    expect(authMock.register).toHaveBeenCalledWith('a@b.com', 'secret1');
+    expect(component.form.invalid).toBe(true);
+    expect(authMock.register).not.toHaveBeenCalled();
+  });
+
+  it('registers with the trimmed name and navigates home on a valid submit', async () => {
+    const component = createComponent().componentInstance;
+    component.form.setValue({
+      name: '  Ana  ',
+      email: 'a@b.com',
+      password: 'secret1',
+      confirm: 'secret1',
+    });
+
+    await component.submit();
+
+    expect(authMock.register).toHaveBeenCalledWith('Ana', 'a@b.com', 'secret1');
     expect(navigateSpy).toHaveBeenCalledWith(['/home']);
     expect(component.error()).toBeNull();
   });
@@ -47,7 +67,12 @@ describe('RegisterComponent', () => {
   it('maps a Firebase error to a friendly message', async () => {
     authMock.register = vi.fn(() => Promise.reject({ code: 'auth/email-already-in-use' }));
     const component = createComponent().componentInstance;
-    component.form.setValue({ email: 'a@b.com', password: 'secret1', confirm: 'secret1' });
+    component.form.setValue({
+      name: 'Ana',
+      email: 'a@b.com',
+      password: 'secret1',
+      confirm: 'secret1',
+    });
 
     await component.submit();
 

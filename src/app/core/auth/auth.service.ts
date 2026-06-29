@@ -6,6 +6,7 @@ import {
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signOut,
+  updateProfile,
 } from 'firebase/auth';
 import { FIREBASE_AUTH } from '../firebase/firebase.tokens';
 
@@ -31,9 +32,19 @@ export class AuthService {
     await signInWithEmailAndPassword(this.auth, email, password);
   }
 
-  /** Creates a new account with email/password and signs the user in. */
-  async register(email: string, password: string): Promise<void> {
-    await createUserWithEmailAndPassword(this.auth, email, password);
+  /**
+   * Creates a new account with email/password, sets the display name on the
+   * Firebase profile and signs the user in.
+   *
+   * The display name is what the backend reads from the token's `name` claim to
+   * persist `app_user.name`. After {@link updateProfile} we force a token refresh
+   * so the next API call (which just-in-time provisions the user) already carries
+   * the `name` claim — the cached token issued by `createUser...` does not.
+   */
+  async register(name: string, email: string, password: string): Promise<void> {
+    const credential = await createUserWithEmailAndPassword(this.auth, email, password);
+    await updateProfile(credential.user, { displayName: name });
+    await credential.user.getIdToken(true);
   }
 
   /** Sends a password-reset email via Firebase. */

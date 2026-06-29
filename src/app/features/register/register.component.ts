@@ -30,6 +30,7 @@ export class RegisterComponent {
 
   readonly form = this.fb.nonNullable.group(
     {
+      name: ['', [Validators.required, Validators.minLength(2)]],
       email: ['', [Validators.required, Validators.email]],
       password: ['', [Validators.required, Validators.minLength(6)]],
       confirm: ['', [Validators.required]],
@@ -48,10 +49,10 @@ export class RegisterComponent {
 
     this.error.set(null);
     this.submitting.set(true);
-    const { email, password } = this.form.getRawValue();
+    const { name, email, password } = this.form.getRawValue();
 
     try {
-      await this.auth.register(email, password);
+      await this.auth.register(name.trim(), email, password);
       await this.router.navigate(['/home']);
     } catch (err) {
       this.error.set(messageForAuthError(err));
