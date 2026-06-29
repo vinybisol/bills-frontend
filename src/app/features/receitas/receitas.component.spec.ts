@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { ReceitasComponent } from './receitas.component';
-import { ReceitasService, type Receita } from '../../core/api/receitas.service';
+import { ReceitasService, type Income } from '../../core/api/receitas.service';
 
 describe('ReceitasComponent', () => {
   let serviceMock: {
@@ -12,7 +12,7 @@ describe('ReceitasComponent', () => {
     deactivate: ReturnType<typeof vi.fn>;
   };
 
-  const receitas: Receita[] = [
+  const incomes: Income[] = [
     { id: '1', name: 'Salário', kind: 'recurring', defaultAmount: 3000, active: true },
     { id: '2', name: 'Freelance', kind: 'one_off', defaultAmount: 500, active: true },
   ];
@@ -29,14 +29,14 @@ describe('ReceitasComponent', () => {
 
   beforeEach(() => {
     serviceMock = {
-      list: vi.fn(() => of(structuredClone(receitas))),
+      list: vi.fn(() => of(structuredClone(incomes))),
       create: vi.fn(),
       update: vi.fn(),
       deactivate: vi.fn(() => of(undefined)),
     };
   });
 
-  it('loads active receitas on init', () => {
+  it('loads active incomes on init', () => {
     const component = createComponent();
     expect(serviceMock.list).toHaveBeenCalled();
     expect(component.receitas().length).toBe(2);
@@ -51,7 +51,7 @@ describe('ReceitasComponent', () => {
     expect(component.loading()).toBe(false);
   });
 
-  it('reports the empty state when there are no receitas', () => {
+  it('reports the empty state when there are no incomes', () => {
     serviceMock.list = vi.fn(() => of([]));
     const component = createComponent();
     expect(component.isEmpty()).toBe(true);
@@ -65,8 +65,8 @@ describe('ReceitasComponent', () => {
     expect(component.form.controls.name.touched).toBe(true);
   });
 
-  it('creates a receita with trimmed name and appends it to the list', () => {
-    const created: Receita = {
+  it('creates an income with trimmed name and appends it to the list', () => {
+    const created: Income = {
       id: '3',
       name: 'Aluguel',
       kind: 'recurring',
@@ -103,15 +103,15 @@ describe('ReceitasComponent', () => {
   it('startEdit populates the form with all 3 fields', () => {
     const component = createComponent();
 
-    component.startEdit(receitas[0]);
+    component.startEdit(incomes[0]);
     expect(component.editingId()).toBe('1');
     expect(component.form.getRawValue().name).toBe('Salário');
     expect(component.form.getRawValue().kind).toBe('recurring');
     expect(component.form.getRawValue().defaultAmount).toBe(3000);
   });
 
-  it('edits an existing receita and replaces it in place', () => {
-    const updated: Receita = {
+  it('edits an existing income and replaces it in place', () => {
+    const updated: Income = {
       id: '1',
       name: 'Salário Atualizado',
       kind: 'recurring',
@@ -121,7 +121,7 @@ describe('ReceitasComponent', () => {
     serviceMock.update = vi.fn(() => of(updated));
     const component = createComponent();
 
-    component.startEdit(receitas[0]);
+    component.startEdit(incomes[0]);
     component.form.setValue({ name: 'Salário Atualizado', kind: 'recurring', defaultAmount: 3500 });
     component.submit();
 
@@ -136,7 +136,7 @@ describe('ReceitasComponent', () => {
 
   it('cancelEdit clears the editing state and the form', () => {
     const component = createComponent();
-    component.startEdit(receitas[0]);
+    component.startEdit(incomes[0]);
     component.cancelEdit();
     expect(component.editingId()).toBeNull();
     expect(component.form.getRawValue().name).toBe('');
@@ -151,7 +151,7 @@ describe('ReceitasComponent', () => {
     expect(serviceMock.deactivate).not.toHaveBeenCalled();
   });
 
-  it('deactivates after confirmation and removes the receita from the list', () => {
+  it('deactivates after confirmation and removes the income from the list', () => {
     const component = createComponent();
     component.askDeactivate('1');
     component.confirmDeactivate('1');
@@ -169,9 +169,9 @@ describe('ReceitasComponent', () => {
     expect(serviceMock.deactivate).not.toHaveBeenCalled();
   });
 
-  it('also cancels edit when the receita being edited is deactivated', () => {
+  it('also cancels edit when the income being edited is deactivated', () => {
     const component = createComponent();
-    component.startEdit(receitas[0]);
+    component.startEdit(incomes[0]);
     component.askDeactivate('1');
     component.confirmDeactivate('1');
 
@@ -179,7 +179,7 @@ describe('ReceitasComponent', () => {
     expect(component.form.getRawValue().name).toBe('');
   });
 
-  it('surfaces a deactivate error without removing the receita', () => {
+  it('surfaces a deactivate error without removing the income', () => {
     serviceMock.deactivate = vi.fn(() => throwError(() => new Error('boom')));
     const component = createComponent();
 

@@ -1,7 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { ReceitasService, type Receita } from '../../core/api/receitas.service';
+import { ReceitasService, type Income } from '../../core/api/receitas.service';
 
 @Component({
   selector: 'app-receitas',
@@ -13,7 +13,7 @@ export class ReceitasComponent {
   private readonly service = inject(ReceitasService);
   private readonly fb = inject(FormBuilder);
 
-  readonly receitas = signal<Receita[]>([]);
+  readonly receitas = signal<Income[]>([]);
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
 
@@ -55,7 +55,7 @@ export class ReceitasComponent {
     });
   }
 
-  startEdit(receita: Receita): void {
+  startEdit(receita: Income): void {
     this.editingId.set(receita.id);
     this.actionError.set(null);
     this.form.setValue({
@@ -128,8 +128,8 @@ export class ReceitasComponent {
     return value.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   }
 
-  /** Inserts a new receita or replaces the edited one in the local list. */
-  private upsert(receita: Receita): void {
+  /** Inserts a new income or replaces the edited one in the local list. */
+  private upsert(receita: Income): void {
     this.receitas.update((list) => {
       const index = list.findIndex((r) => r.id === receita.id);
       if (index === -1) {
