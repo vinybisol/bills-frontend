@@ -1,6 +1,6 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { ApiService } from '../../core/api/api.service';
+import { ApiService, type UserProfile } from '../../core/api/api.service';
 import { AuthService } from '../../core/auth/auth.service';
 
 @Component({
@@ -14,22 +14,28 @@ export class HomeComponent {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
 
-  readonly appUserId = signal<string | null>(null);
+  readonly profile = signal<UserProfile | null>(null);
   readonly error = signal<string | null>(null);
   readonly loading = signal(true);
 
+  /** Best available label for the signed-in user. */
+  readonly displayName = computed(() => {
+    const profile = this.profile();
+    return profile?.name ?? profile?.email ?? 'Usuário';
+  });
+
   constructor() {
-    this.loadHealth();
+    this.loadProfile();
   }
 
-  private loadHealth(): void {
-    this.api.getHealth().subscribe({
-      next: (res) => {
-        this.appUserId.set(res.app_user.id);
+  private loadProfile(): void {
+    this.api.getMe().subscribe({
+      next: (profile) => {
+        this.profile.set(profile);
         this.loading.set(false);
       },
       error: () => {
-        this.error.set('Falha ao consultar /health.');
+        this.error.set('Falha ao carregar seu perfil.');
         this.loading.set(false);
       },
     });

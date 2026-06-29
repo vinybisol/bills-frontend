@@ -6,7 +6,7 @@ import { ApiService } from '../../core/api/api.service';
 import { AuthService } from '../../core/auth/auth.service';
 
 describe('HomeComponent', () => {
-  let apiMock: { getHealth: ReturnType<typeof vi.fn> };
+  let apiMock: { getMe: ReturnType<typeof vi.fn> };
   let authMock: { signOut: ReturnType<typeof vi.fn> };
   let routerMock: { navigate: ReturnType<typeof vi.fn> };
 
@@ -25,21 +25,27 @@ describe('HomeComponent', () => {
   }
 
   beforeEach(() => {
-    apiMock = { getHealth: vi.fn(() => of({ app_user: { id: 'user-42' } })) };
+    apiMock = { getMe: vi.fn(() => of({ id: 'u1', name: 'Vini', email: 'v@b.com' })) };
     authMock = { signOut: vi.fn(() => Promise.resolve()) };
     routerMock = { navigate: vi.fn(() => Promise.resolve(true)) };
   });
 
-  it('shows app_user.id returned by /health', () => {
+  it('shows the user name returned by /me', () => {
     const component = createComponent().componentInstance;
-    expect(component.appUserId()).toBe('user-42');
+    expect(component.displayName()).toBe('Vini');
     expect(component.loading()).toBe(false);
   });
 
-  it('shows an error when /health fails', () => {
-    apiMock.getHealth = vi.fn(() => throwError(() => new Error('boom')));
+  it('falls back to email when /me has no name', () => {
+    apiMock.getMe = vi.fn(() => of({ id: 'u1', email: 'v@b.com' }));
     const component = createComponent().componentInstance;
-    expect(component.error()).toBe('Falha ao consultar /health.');
+    expect(component.displayName()).toBe('v@b.com');
+  });
+
+  it('shows an error when /me fails', () => {
+    apiMock.getMe = vi.fn(() => throwError(() => new Error('boom')));
+    const component = createComponent().componentInstance;
+    expect(component.error()).toBe('Falha ao carregar seu perfil.');
     expect(component.loading()).toBe(false);
   });
 

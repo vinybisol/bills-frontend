@@ -42,7 +42,7 @@ h1 {
   border-radius: var(--radius);
 }
 
-.user-id {
-  font-family: ui-monospace, monospace;
-  word-break: break-all;
+.user-name {
+  font-size: 1.25rem;
+  word-break: break-word;
 }

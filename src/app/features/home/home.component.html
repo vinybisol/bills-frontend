@@ -5,14 +5,13 @@
   </header>
 
   @if (loading()) {
-    <p class="muted">Verificando conexão com a API…</p>
+    <p class="muted">Carregando seu perfil…</p>
   } @else if (error()) {
     <p class="error" role="alert">{{ error() }}</p>
   } @else {
     <div class="card">
-      <p class="muted">Cadeia de autenticação validada ✓</p>
-      <p>app_user.id</p>
-      <strong class="user-id">{{ appUserId() }}</strong>
+      <p class="muted">Bem-vindo</p>
+      <strong class="user-name">{{ displayName() }}</strong>
     </div>
   }
 </section>
