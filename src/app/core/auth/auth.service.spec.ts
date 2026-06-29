@@ -6,15 +6,19 @@ import {
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signOut,
+  updateProfile,
 } from 'firebase/auth';
 import { AuthService } from './auth.service';
 import { FIREBASE_AUTH } from '../firebase/firebase.tokens';
+
+const newUser = { getIdToken: vi.fn(() => Promise.resolve('fresh-token')) };
 
 vi.mock('firebase/auth', () => ({
   getAuth: vi.fn(),
   onAuthStateChanged: vi.fn(),
   signInWithEmailAndPassword: vi.fn(() => Promise.resolve({})),
-  createUserWithEmailAndPassword: vi.fn(() => Promise.resolve({})),
+  createUserWithEmailAndPassword: vi.fn(() => Promise.resolve({ user: newUser })),
+  updateProfile: vi.fn(() => Promise.resolve()),
   sendPasswordResetEmail: vi.fn(() => Promise.resolve()),
   signOut: vi.fn(() => Promise.resolve()),
 }));
@@ -65,10 +69,12 @@ describe('AuthService', () => {
     expect(signInWithEmailAndPassword).toHaveBeenCalledWith(fakeAuth, 'a@b.com', 'secret');
   });
 
-  it('register delegates to Firebase with the credentials', async () => {
+  it('register creates the account, sets the display name and refreshes the token', async () => {
     const service = createService(fakeAuth);
-    await service.register('new@b.com', 'secret1');
+    await service.register('Ana Silva', 'new@b.com', 'secret1');
     expect(createUserWithEmailAndPassword).toHaveBeenCalledWith(fakeAuth, 'new@b.com', 'secret1');
+    expect(updateProfile).toHaveBeenCalledWith(newUser, { displayName: 'Ana Silva' });
+    expect(newUser.getIdToken).toHaveBeenCalledWith(true);
   });
 
   it('sendPasswordReset delegates to Firebase with the email', async () => {

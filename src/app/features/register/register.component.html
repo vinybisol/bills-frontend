@@ -4,6 +4,16 @@
 
   <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
     <label class="field">
+      <span>Nome</span>
+      <input
+        type="text"
+        formControlName="name"
+        autocomplete="name"
+        placeholder="Como devemos te chamar?"
+      />
+    </label>
+
+    <label class="field">
       <span>E-mail</span>
       <input
         type="email"
