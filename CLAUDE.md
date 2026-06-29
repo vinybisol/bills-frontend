@@ -40,6 +40,7 @@ App web mobile-first do sistema de orçamento pessoal. Este arquivo define como 
 
 ## Convenções
 
+- **Todo o código deve ser escrito em inglês**: nomes de interfaces, types, variáveis, métodos, classes, arquivos e comentários de código. Textos exibidos ao usuário na UI permanecem em português.
 - Mobile-first em todas as telas (o uso principal é no celular).
 - Estado de autenticação gerenciado via Firebase; rotas protegidas por guard.
 - Chamadas à API sempre com o token Firebase no header.
