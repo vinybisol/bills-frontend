@@ -1,11 +1,12 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
+import { messageForAuthError } from '../../core/auth/auth-errors';
 
 @Component({
   selector: 'app-login',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, RouterLink],
   templateUrl: './login.component.html',
   styleUrl: './login.component.scss',
 })
@@ -35,8 +36,8 @@ export class LoginComponent {
     try {
       await this.auth.signIn(email, password);
       await this.router.navigate(['/home']);
-    } catch {
-      this.error.set('E-mail ou senha inválidos.');
+    } catch (err) {
+      this.error.set(messageForAuthError(err));
     } finally {
       this.submitting.set(false);
     }

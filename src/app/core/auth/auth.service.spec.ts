@@ -1,7 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import type { Auth, User } from 'firebase/auth';
 import {
+  createUserWithEmailAndPassword,
   onAuthStateChanged,
+  sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signOut,
 } from 'firebase/auth';
@@ -12,6 +14,8 @@ vi.mock('firebase/auth', () => ({
   getAuth: vi.fn(),
   onAuthStateChanged: vi.fn(),
   signInWithEmailAndPassword: vi.fn(() => Promise.resolve({})),
+  createUserWithEmailAndPassword: vi.fn(() => Promise.resolve({})),
+  sendPasswordResetEmail: vi.fn(() => Promise.resolve()),
   signOut: vi.fn(() => Promise.resolve()),
 }));
 
@@ -47,8 +51,8 @@ describe('AuthService', () => {
     const service = createService(fakeAuth);
     expect(service.isLoggedIn()).toBe(false);
 
-    const callback = (onAuthStateChanged as unknown as { mock: { calls: unknown[][] } })
-      .mock.calls[0][1] as (user: User | null) => void;
+    const callback = (onAuthStateChanged as unknown as { mock: { calls: unknown[][] } }).mock
+      .calls[0][1] as (user: User | null) => void;
     callback({ uid: 'abc' } as User);
 
     expect(service.isLoggedIn()).toBe(true);
@@ -59,6 +63,18 @@ describe('AuthService', () => {
     const service = createService(fakeAuth);
     await service.signIn('a@b.com', 'secret');
     expect(signInWithEmailAndPassword).toHaveBeenCalledWith(fakeAuth, 'a@b.com', 'secret');
+  });
+
+  it('register delegates to Firebase with the credentials', async () => {
+    const service = createService(fakeAuth);
+    await service.register('new@b.com', 'secret1');
+    expect(createUserWithEmailAndPassword).toHaveBeenCalledWith(fakeAuth, 'new@b.com', 'secret1');
+  });
+
+  it('sendPasswordReset delegates to Firebase with the email', async () => {
+    const service = createService(fakeAuth);
+    await service.sendPasswordReset('a@b.com');
+    expect(sendPasswordResetEmail).toHaveBeenCalledWith(fakeAuth, 'a@b.com');
   });
 
   it('signOut delegates to Firebase', async () => {
