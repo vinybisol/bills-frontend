@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { Router } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { HomeComponent } from './home.component';
 import { ApiService } from '../../core/api/api.service';
@@ -8,7 +8,7 @@ import { AuthService } from '../../core/auth/auth.service';
 describe('HomeComponent', () => {
   let apiMock: { getMe: ReturnType<typeof vi.fn> };
   let authMock: { signOut: ReturnType<typeof vi.fn> };
-  let routerMock: { navigate: ReturnType<typeof vi.fn> };
+  let navigateSpy: ReturnType<typeof vi.fn>;
 
   function createComponent() {
     TestBed.configureTestingModule({
@@ -16,10 +16,12 @@ describe('HomeComponent', () => {
       providers: [
         { provide: ApiService, useValue: apiMock },
         { provide: AuthService, useValue: authMock },
-        { provide: Router, useValue: routerMock },
+        provideRouter([]),
       ],
     });
     const fixture = TestBed.createComponent(HomeComponent);
+    const router = TestBed.inject(Router);
+    navigateSpy = vi.spyOn(router, 'navigate').mockResolvedValue(true) as never;
     fixture.detectChanges();
     return fixture;
   }
@@ -27,7 +29,6 @@ describe('HomeComponent', () => {
   beforeEach(() => {
     apiMock = { getMe: vi.fn(() => of({ id: 'u1', name: 'Vini', email: 'v@b.com' })) };
     authMock = { signOut: vi.fn(() => Promise.resolve()) };
-    routerMock = { navigate: vi.fn(() => Promise.resolve(true)) };
   });
 
   it('shows the user name returned by /me', () => {
@@ -53,6 +54,6 @@ describe('HomeComponent', () => {
     const component = createComponent().componentInstance;
     await component.logout();
     expect(authMock.signOut).toHaveBeenCalled();
-    expect(routerMock.navigate).toHaveBeenCalledWith(['/login']);
+    expect(navigateSpy).toHaveBeenCalledWith(['/login']);
   });
 });
