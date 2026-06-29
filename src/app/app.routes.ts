@@ -40,5 +40,11 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./features/categories/categories.component').then((m) => m.CategoriesComponent),
   },
+  {
+    path: 'people',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/people/people.component').then((m) => m.PeopleComponent),
+  },
   { path: '**', redirectTo: '' },
 ];
