@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { EntriesService, type MonthEntries } from './entries.service';
+import { EntriesService, type MonthEntries, type BillEntry, type IncomeEntry } from './entries.service';
 
 describe('EntriesService', () => {
   let service: EntriesService;
@@ -89,5 +89,45 @@ describe('EntriesService', () => {
     expect(req.request.params.get('year')).toBe('2025');
     expect(req.request.params.get('month')).toBe('12');
     req.flush(mockEntries);
+  });
+
+  it('POST /entries/bill sends correct body and returns BillEntry', () => {
+    const mockBillEntry: BillEntry = mockEntries.bills[0];
+    let result: BillEntry | undefined;
+
+    service.createBillEntry({ billId: 'b-1', year: 2026, month: 4, plannedAmount: 1200 }).subscribe((r) => (result = r));
+
+    const req = httpMock.expectOne((r) => r.url.endsWith('/entries/bill') && r.method === 'POST');
+    expect(req.request.body).toEqual({ billId: 'b-1', year: 2026, month: 4, plannedAmount: 1200 });
+    req.flush(mockBillEntry);
+
+    expect(result).toEqual(mockBillEntry);
+  });
+
+  it('POST /entries/income sends correct body and returns IncomeEntry', () => {
+    const mockIncomeEntry: IncomeEntry = mockEntries.incomes[0];
+    let result: IncomeEntry | undefined;
+
+    service.createIncomeEntry({ incomeId: 'i-1', year: 2026, month: 4, plannedAmount: 500 }).subscribe((r) => (result = r));
+
+    const req = httpMock.expectOne((r) => r.url.endsWith('/entries/income') && r.method === 'POST');
+    expect(req.request.body).toEqual({ incomeId: 'i-1', year: 2026, month: 4, plannedAmount: 500 });
+    req.flush(mockIncomeEntry);
+
+    expect(result).toEqual(mockIncomeEntry);
+  });
+
+  it('DELETE /entries/bill/{id} sends DELETE to the correct URL', () => {
+    service.deleteBillEntry('be-42').subscribe();
+
+    const req = httpMock.expectOne((r) => r.url.endsWith('/entries/bill/be-42') && r.method === 'DELETE');
+    req.flush(null, { status: 204, statusText: 'No Content' });
+  });
+
+  it('DELETE /entries/income/{id} sends DELETE to the correct URL', () => {
+    service.deleteIncomeEntry('ie-99').subscribe();
+
+    const req = httpMock.expectOne((r) => r.url.endsWith('/entries/income/ie-99') && r.method === 'DELETE');
+    req.flush(null, { status: 204, statusText: 'No Content' });
   });
 });

@@ -4,10 +4,20 @@ import { of, throwError } from 'rxjs';
 import { MonthEntriesComponent } from './month-entries.component';
 import { EntriesService, type MonthEntries } from '../../core/api/entries.service';
 import { ProjectionService, type ProjectionResult } from '../../core/api/projection.service';
+import { BillsService, type Bill } from '../../core/api/bills.service';
+import { ReceitasService, type Income } from '../../core/api/receitas.service';
 
 describe('MonthEntriesComponent', () => {
-  let serviceMock: { getEntries: ReturnType<typeof vi.fn> };
+  let serviceMock: {
+    getEntries: ReturnType<typeof vi.fn>;
+    createBillEntry: ReturnType<typeof vi.fn>;
+    createIncomeEntry: ReturnType<typeof vi.fn>;
+    deleteBillEntry: ReturnType<typeof vi.fn>;
+    deleteIncomeEntry: ReturnType<typeof vi.fn>;
+  };
   let projectionMock: { generateYear: ReturnType<typeof vi.fn> };
+  let billsMock: { list: ReturnType<typeof vi.fn> };
+  let receitasMock: { list: ReturnType<typeof vi.fn> };
 
   const mockEntries: MonthEntries = {
     year: 2026,
@@ -88,12 +98,24 @@ describe('MonthEntriesComponent', () => {
     skipped: 0,
   };
 
+  const mockOneOffBills: Bill[] = [
+    { id: 'b-oneoff-1', name: 'IPVA', categoryId: 'cat-1', kind: 'one_off', defaultAmount: 1200, splitRatio: 1, personId: null, active: true },
+    { id: 'b-recurring-1', name: 'Aluguel', categoryId: 'cat-1', kind: 'recurring', defaultAmount: 1500, splitRatio: 1, personId: null, active: true },
+  ];
+
+  const mockOneOffIncomes: Income[] = [
+    { id: 'i-oneoff-1', name: 'Reembolso', kind: 'one_off', defaultAmount: 500, active: true },
+    { id: 'i-recurring-1', name: 'Salário', kind: 'recurring', defaultAmount: 5000, active: true },
+  ];
+
   function createComponent() {
     TestBed.configureTestingModule({
       imports: [MonthEntriesComponent],
       providers: [
         { provide: EntriesService, useValue: serviceMock },
         { provide: ProjectionService, useValue: projectionMock },
+        { provide: BillsService, useValue: billsMock },
+        { provide: ReceitasService, useValue: receitasMock },
         provideRouter([]),
       ],
     });
@@ -105,9 +127,19 @@ describe('MonthEntriesComponent', () => {
   beforeEach(() => {
     serviceMock = {
       getEntries: vi.fn(() => of(structuredClone(mockEntries))),
+      createBillEntry: vi.fn(() => of(mockEntries.bills[0])),
+      createIncomeEntry: vi.fn(() => of(mockEntries.incomes[0])),
+      deleteBillEntry: vi.fn(() => of(undefined)),
+      deleteIncomeEntry: vi.fn(() => of(undefined)),
     };
     projectionMock = {
       generateYear: vi.fn(() => of(structuredClone(projectionResult))),
+    };
+    billsMock = {
+      list: vi.fn(() => of(mockOneOffBills)),
+    };
+    receitasMock = {
+      list: vi.fn(() => of(mockOneOffIncomes)),
     };
   });
 
@@ -325,5 +357,91 @@ describe('MonthEntriesComponent', () => {
     const component = createComponent();
     component.openGenerateDialog();
     expect(component.generateTargetYear()).toBe(component.currentYear);
+  });
+
+  // --- Add one-off entry dialog ---
+
+  it('oneOffBills shows only one_off bills after opening dialog', () => {
+    const component = createComponent();
+    component.openAddAvulsoDialog('bill');
+    expect(component.oneOffBills().every((b) => b.kind === 'one_off')).toBe(true);
+    expect(component.oneOffBills().length).toBe(1);
+  });
+
+  it('oneOffIncomes shows only one_off incomes after opening dialog', () => {
+    const component = createComponent();
+    component.openAddAvulsoDialog('income');
+    expect(component.oneOffIncomes().every((i) => i.kind === 'one_off')).toBe(true);
+    expect(component.oneOffIncomes().length).toBe(1);
+  });
+
+  it('confirmAddAvulso calls createBillEntry with correct year, month and amount', () => {
+    const component = createComponent();
+    component.openAddAvulsoDialog('bill');
+    component.onTemplateChange('b-oneoff-1');
+    component.year.set(2026);
+    component.month.set(4);
+    component.confirmAddAvulso();
+
+    expect(serviceMock.createBillEntry).toHaveBeenCalledWith({
+      billId: 'b-oneoff-1',
+      year: 2026,
+      month: 4,
+      plannedAmount: 1200,
+    });
+  });
+
+  it('confirmAddAvulso calls createIncomeEntry for income type', () => {
+    const component = createComponent();
+    component.openAddAvulsoDialog('income');
+    component.onTemplateChange('i-oneoff-1');
+    component.year.set(2026);
+    component.month.set(5);
+    component.confirmAddAvulso();
+
+    expect(serviceMock.createIncomeEntry).toHaveBeenCalledWith({
+      incomeId: 'i-oneoff-1',
+      year: 2026,
+      month: 5,
+      plannedAmount: 500,
+    });
+  });
+
+  it('confirmAddAvulso shows error message on 409 conflict', () => {
+    serviceMock.createBillEntry = vi.fn(() =>
+      throwError(() => ({ status: 409, error: 'conflict' })),
+    );
+    const component = createComponent();
+    component.openAddAvulsoDialog('bill');
+    component.onTemplateChange('b-oneoff-1');
+    component.confirmAddAvulso();
+
+    expect(component.addAvulsoError()).toBe('Este avulso já foi lançado neste mês.');
+    expect(component.showAddAvulsoDialog()).toBe(true);
+  });
+
+  it('confirmDelete calls deleteBillEntry and reloads on success', () => {
+    const component = createComponent();
+    const initialCalls = (serviceMock.getEntries as ReturnType<typeof vi.fn>).mock.calls.length;
+    component.requestDelete('be-1', 'bill');
+    component.confirmDelete();
+
+    expect(serviceMock.deleteBillEntry).toHaveBeenCalledWith('be-1');
+    expect((serviceMock.getEntries as ReturnType<typeof vi.fn>).mock.calls.length).toBeGreaterThan(initialCalls);
+    expect(component.deleteConfirmId()).toBeNull();
+  });
+
+  it('confirmDelete shows error message on 409 (entry already paid)', () => {
+    serviceMock.deleteBillEntry = vi.fn(() =>
+      throwError(() => ({ status: 409, error: 'paid' })),
+    );
+    const component = createComponent();
+    component.requestDelete('be-1', 'bill');
+    component.confirmDelete();
+
+    expect(component.deleteError()).toBe(
+      'Este lançamento já está pago. Desfaça o pagamento antes de remover.',
+    );
+    expect(component.deleteConfirmId()).toBe('be-1');
   });
 });

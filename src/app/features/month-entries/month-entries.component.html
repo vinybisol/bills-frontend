@@ -45,7 +45,12 @@
   @if (!loading() && !error() && !isEmpty()) {
     <!-- Bills section -->
     <section class="entries-section">
-      <h2 class="section-title">Despesas</h2>
+      <div class="section-header">
+        <h2 class="section-title">Despesas</h2>
+        <button class="add-avulso-btn" (click)="openAddAvulsoDialog('bill')" aria-label="Adicionar despesa avulsa">
+          + Avulso
+        </button>
+      </div>
 
       @if (bills().length === 0) {
         <p class="no-items">Sem despesas neste mês.</p>
@@ -80,6 +85,11 @@
             <span class="status-badge" [class.status-paid]="bill.paid" [class.status-pending]="!bill.paid">
               {{ bill.paid ? 'Pago' : 'Pendente' }}
             </span>
+            @if (!bill.paid) {
+              <button class="delete-entry-btn" (click)="requestDelete(bill.id, 'bill')" aria-label="Remover lançamento">
+                &#128465;
+              </button>
+            }
           </div>
         </div>
       }
@@ -87,7 +97,12 @@
 
     <!-- Incomes section -->
     <section class="entries-section">
-      <h2 class="section-title">Receitas</h2>
+      <div class="section-header">
+        <h2 class="section-title">Receitas</h2>
+        <button class="add-avulso-btn" (click)="openAddAvulsoDialog('income')" aria-label="Adicionar receita avulsa">
+          + Avulso
+        </button>
+      </div>
 
       @if (incomes().length === 0) {
         <p class="no-items">Sem receitas neste mês.</p>
@@ -110,6 +125,11 @@
             <span class="status-badge" [class.status-paid]="income.received" [class.status-pending]="!income.received">
               {{ income.received ? 'Recebido' : 'Pendente' }}
             </span>
+            @if (!income.received) {
+              <button class="delete-entry-btn" (click)="requestDelete(income.id, 'income')" aria-label="Remover lançamento">
+                &#128465;
+              </button>
+            }
           </div>
         </div>
       }
@@ -222,6 +242,96 @@
           </button>
         </div>
       }
+    </div>
+  </div>
+}
+
+<!-- Add one-off entry dialog (mobile bottom sheet) -->
+@if (showAddAvulsoDialog()) {
+  <div class="dialog-overlay" (click)="closeAddAvulsoDialog()" role="presentation">
+    <div class="dialog-sheet" (click)="$event.stopPropagation()" role="dialog" aria-modal="true" aria-labelledby="add-avulso-title">
+      <h2 id="add-avulso-title" class="dialog-title">
+        Adicionar {{ addAvulsoType() === 'bill' ? 'despesa' : 'receita' }} avulsa
+      </h2>
+
+      <!-- Template select -->
+      <div class="form-field">
+        <label class="form-label" for="template-select">
+          {{ addAvulsoType() === 'bill' ? 'Conta' : 'Receita' }}
+        </label>
+        <select
+          id="template-select"
+          class="form-select"
+          [value]="selectedTemplateId()"
+          (change)="handleTemplateSelectChange($event)"
+        >
+          <option value="">Selecione…</option>
+          @if (addAvulsoType() === 'bill') {
+            @for (bill of oneOffBills(); track bill.id) {
+              <option [value]="bill.id">{{ bill.name }}</option>
+            }
+          } @else {
+            @for (income of oneOffIncomes(); track income.id) {
+              <option [value]="income.id">{{ income.name }}</option>
+            }
+          }
+        </select>
+      </div>
+
+      <!-- Amount -->
+      <div class="form-field">
+        <label class="form-label" for="avulso-amount">Valor (R$)</label>
+        <input
+          id="avulso-amount"
+          type="number"
+          class="form-input"
+          min="0"
+          step="0.01"
+          [value]="addAvulsoAmount()"
+          (input)="handleAmountInputChange($event)"
+        />
+      </div>
+
+      @if (addAvulsoError()) {
+        <p class="dialog-error">{{ addAvulsoError() }}</p>
+      }
+
+      <div class="dialog-actions">
+        <button class="dialog-cancel-btn" (click)="closeAddAvulsoDialog()" [disabled]="addAvulsoSubmitting()">
+          Cancelar
+        </button>
+        <button
+          class="dialog-confirm-btn"
+          (click)="confirmAddAvulso()"
+          [disabled]="addAvulsoSubmitting() || !selectedTemplateId()"
+        >
+          @if (addAvulsoSubmitting()) { Adicionando… } @else { Adicionar }
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Delete confirmation dialog -->
+@if (deleteConfirmId()) {
+  <div class="dialog-overlay" (click)="cancelDelete()" role="presentation">
+    <div class="dialog-sheet" (click)="$event.stopPropagation()" role="dialog" aria-modal="true" aria-labelledby="delete-title">
+      <h2 id="delete-title" class="dialog-title">Remover lançamento</h2>
+
+      <p class="dialog-body">Tem certeza que deseja remover este lançamento?</p>
+
+      @if (deleteError()) {
+        <p class="dialog-error">{{ deleteError() }}</p>
+      }
+
+      <div class="dialog-actions">
+        <button class="dialog-cancel-btn" (click)="cancelDelete()" [disabled]="deleting()">
+          Cancelar
+        </button>
+        <button class="dialog-confirm-btn dialog-danger-btn" (click)="confirmDelete()" [disabled]="deleting()">
+          @if (deleting()) { Removendo… } @else { Remover }
+        </button>
+      </div>
     </div>
   </div>
 }
