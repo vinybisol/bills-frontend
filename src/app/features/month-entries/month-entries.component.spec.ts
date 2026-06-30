@@ -3,9 +3,11 @@ import { provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { MonthEntriesComponent } from './month-entries.component';
 import { EntriesService, type MonthEntries } from '../../core/api/entries.service';
+import { ProjectionService, type ProjectionResult } from '../../core/api/projection.service';
 
 describe('MonthEntriesComponent', () => {
   let serviceMock: { getEntries: ReturnType<typeof vi.fn> };
+  let projectionMock: { generateYear: ReturnType<typeof vi.fn> };
 
   const mockEntries: MonthEntries = {
     year: 2026,
@@ -79,11 +81,19 @@ describe('MonthEntriesComponent', () => {
     },
   };
 
+  const projectionResult: ProjectionResult = {
+    year: 2026,
+    billEntriesCreated: 84,
+    incomeEntriesCreated: 24,
+    skipped: 0,
+  };
+
   function createComponent() {
     TestBed.configureTestingModule({
       imports: [MonthEntriesComponent],
       providers: [
         { provide: EntriesService, useValue: serviceMock },
+        { provide: ProjectionService, useValue: projectionMock },
         provideRouter([]),
       ],
     });
@@ -95,6 +105,9 @@ describe('MonthEntriesComponent', () => {
   beforeEach(() => {
     serviceMock = {
       getEntries: vi.fn(() => of(structuredClone(mockEntries))),
+    };
+    projectionMock = {
+      generateYear: vi.fn(() => of(structuredClone(projectionResult))),
     };
   });
 
@@ -211,5 +224,106 @@ describe('MonthEntriesComponent', () => {
     component.month.set(7);
     expect(component.periodLabel()).toContain('2026');
     expect(component.periodLabel()).toContain('Julho');
+  });
+
+  // --- Generate year dialog ---
+
+  it('openGenerateDialog shows the dialog', () => {
+    const component = createComponent();
+    expect(component.showGenerateDialog()).toBe(false);
+    component.openGenerateDialog();
+    expect(component.showGenerateDialog()).toBe(true);
+  });
+
+  it('closeGenerateDialog hides the dialog', () => {
+    const component = createComponent();
+    component.openGenerateDialog();
+    component.closeGenerateDialog();
+    expect(component.showGenerateDialog()).toBe(false);
+  });
+
+  it('closeGenerateDialog does not hide dialog while generating', () => {
+    projectionMock.generateYear = vi.fn(() => new (class {
+      subscribe() { /* never completes */ }
+    })() as never);
+    const component = createComponent();
+    component.openGenerateDialog();
+    component.confirmGenerate();
+    component.closeGenerateDialog();
+    expect(component.showGenerateDialog()).toBe(true);
+  });
+
+  it('cancel (closeGenerateDialog) does not call generateYear', () => {
+    const component = createComponent();
+    component.openGenerateDialog();
+    component.closeGenerateDialog();
+    expect(projectionMock.generateYear).not.toHaveBeenCalled();
+  });
+
+  it('confirmGenerate calls generateYear with the selected year', () => {
+    const component = createComponent();
+    component.openGenerateDialog();
+    component.generateTargetYear.set(2027);
+    component.confirmGenerate();
+    expect(projectionMock.generateYear).toHaveBeenCalledWith(2027);
+  });
+
+  it('generating is true during the call and false after success', () => {
+    let resolve!: (r: ProjectionResult) => void;
+    projectionMock.generateYear = vi.fn(
+      () => new (class {
+        subscribe(obs: { next: (r: ProjectionResult) => void; error: () => void }) {
+          resolve = obs.next;
+        }
+      })() as never,
+    );
+    const component = createComponent();
+    component.openGenerateDialog();
+    component.confirmGenerate();
+
+    expect(component.generating()).toBe(true);
+    resolve(projectionResult);
+    expect(component.generating()).toBe(false);
+  });
+
+  it('success stores the result and triggers a reload', () => {
+    const component = createComponent();
+    const initialCallCount = (serviceMock.getEntries as ReturnType<typeof vi.fn>).mock.calls.length;
+    component.openGenerateDialog();
+    component.confirmGenerate();
+
+    expect(component.generateResult()).toEqual(projectionResult);
+    expect(projectionMock.generateYear).toHaveBeenCalled();
+    expect((serviceMock.getEntries as ReturnType<typeof vi.fn>).mock.calls.length).toBeGreaterThan(initialCallCount);
+  });
+
+  it('error shows message and does not close dialog', () => {
+    projectionMock.generateYear = vi.fn(() => throwError(() => new Error('server error')));
+    const component = createComponent();
+    component.openGenerateDialog();
+    component.confirmGenerate();
+
+    expect(component.generateError()).toBe('Falha ao gerar os lançamentos. Tente novamente.');
+    expect(component.generating()).toBe(false);
+    expect(component.showGenerateDialog()).toBe(true);
+  });
+
+  it('openGenerateDialog resets previous error and result', () => {
+    projectionMock.generateYear = vi.fn(() => throwError(() => new Error('boom')));
+    const component = createComponent();
+    component.openGenerateDialog();
+    component.confirmGenerate();
+    expect(component.generateError()).not.toBeNull();
+
+    projectionMock.generateYear = vi.fn(() => of(structuredClone(projectionResult)));
+    component.openGenerateDialog();
+    expect(component.generateError()).toBeNull();
+    expect(component.generateResult()).toBeNull();
+  });
+
+  it('generateTargetYear defaults to currentYear', () => {
+    const component = createComponent();
+    component.openGenerateDialog();
+    expect(component.generateTargetYear()).toBe(component.currentYear);
   });
 });
