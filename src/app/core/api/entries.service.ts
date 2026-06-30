@@ -105,4 +105,24 @@ export class EntriesService {
   deleteIncomeEntry(id: string): Observable<void> {
     return this.http.delete<void>(`${this.baseUrl}/income/${id}`);
   }
+
+  /** Marks a bill entry as paid. actualAmount defaults to plannedAmount on the server if omitted. */
+  payBillEntry(id: string, actualAmount?: number): Observable<void> {
+    return this.http.post<void>(`${this.baseUrl}/bill/${id}/pay`, { actualAmount });
+  }
+
+  /** Reverses a prior pay, unfreezing the entry for editing. */
+  unpayBillEntry(id: string): Observable<void> {
+    return this.http.post<void>(`${this.baseUrl}/bill/${id}/unpay`, {});
+  }
+
+  /** Marks an income entry as received. actualAmount defaults to plannedAmount on the server if omitted. */
+  receiveIncomeEntry(id: string, actualAmount?: number): Observable<void> {
+    return this.http.post<void>(`${this.baseUrl}/income/${id}/receive`, { actualAmount });
+  }
+
+  /** Reverses a prior receive, unfreezing the entry for editing. */
+  unreceiveIncomeEntry(id: string): Observable<void> {
+    return this.http.post<void>(`${this.baseUrl}/income/${id}/unreceive`, {});
+  }
 }

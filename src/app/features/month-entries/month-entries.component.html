@@ -85,9 +85,19 @@
             <span class="status-badge" [class.status-paid]="bill.paid" [class.status-pending]="!bill.paid">
               {{ bill.paid ? 'Pago' : 'Pendente' }}
             </span>
+          </div>
+
+          <div class="entry-actions">
             @if (!bill.paid) {
+              <button class="pay-entry-btn" (click)="requestPay(bill.id, 'bill', bill.plannedAmount)">
+                Marcar pago
+              </button>
               <button class="delete-entry-btn" (click)="requestDelete(bill.id, 'bill')" aria-label="Remover lançamento">
                 &#128465;
+              </button>
+            } @else {
+              <button class="unpay-entry-btn" (click)="requestUnpay(bill.id, 'bill')">
+                Desfazer pagamento
               </button>
             }
           </div>
@@ -125,9 +135,19 @@
             <span class="status-badge" [class.status-paid]="income.received" [class.status-pending]="!income.received">
               {{ income.received ? 'Recebido' : 'Pendente' }}
             </span>
+          </div>
+
+          <div class="entry-actions">
             @if (!income.received) {
+              <button class="pay-entry-btn" (click)="requestPay(income.id, 'income', income.plannedAmount)">
+                Marcar recebido
+              </button>
               <button class="delete-entry-btn" (click)="requestDelete(income.id, 'income')" aria-label="Remover lançamento">
                 &#128465;
+              </button>
+            } @else {
+              <button class="unpay-entry-btn" (click)="requestUnpay(income.id, 'income')">
+                Desfazer recebimento
               </button>
             }
           </div>
@@ -306,6 +326,75 @@
           [disabled]="addAvulsoSubmitting() || !selectedTemplateId()"
         >
           @if (addAvulsoSubmitting()) { Adicionando… } @else { Adicionar }
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Pay / receive dialog (mobile bottom sheet) -->
+@if (payDialogId()) {
+  <div class="dialog-overlay" (click)="cancelPay()" role="presentation">
+    <div class="dialog-sheet" (click)="$event.stopPropagation()" role="dialog" aria-modal="true" aria-labelledby="pay-dialog-title">
+      <h2 id="pay-dialog-title" class="dialog-title">
+        {{ payDialogType() === 'bill' ? 'Marcar despesa como paga' : 'Marcar receita como recebida' }}
+      </h2>
+
+      <div class="form-field">
+        <label class="form-label" for="pay-amount">
+          Valor {{ payDialogType() === 'bill' ? 'pago' : 'recebido' }} (R$)
+        </label>
+        <input
+          id="pay-amount"
+          type="number"
+          class="form-input"
+          min="0"
+          step="0.01"
+          [value]="payActualAmount()"
+          (input)="handlePayAmountChange($event)"
+        />
+      </div>
+
+      @if (payError()) {
+        <p class="dialog-error">{{ payError() }}</p>
+      }
+
+      <div class="dialog-actions">
+        <button class="dialog-cancel-btn" (click)="cancelPay()" [disabled]="paying()">
+          Cancelar
+        </button>
+        <button class="dialog-confirm-btn dialog-green-btn" (click)="confirmPay()" [disabled]="paying()">
+          @if (paying()) { Salvando… } @else { Confirmar }
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Unpay / unreceive confirmation dialog -->
+@if (unpayConfirmId()) {
+  <div class="dialog-overlay" (click)="cancelUnpay()" role="presentation">
+    <div class="dialog-sheet" (click)="$event.stopPropagation()" role="dialog" aria-modal="true" aria-labelledby="unpay-title">
+      <h2 id="unpay-title" class="dialog-title">
+        {{ unpayConfirmType() === 'bill' ? 'Desfazer pagamento' : 'Desfazer recebimento' }}
+      </h2>
+
+      <p class="dialog-body">
+        {{ unpayConfirmType() === 'bill'
+          ? 'O lançamento voltará a ficar pendente e poderá ser editado.'
+          : 'A receita voltará a ficar pendente e poderá ser editada.' }}
+      </p>
+
+      @if (unpayError()) {
+        <p class="dialog-error">{{ unpayError() }}</p>
+      }
+
+      <div class="dialog-actions">
+        <button class="dialog-cancel-btn" (click)="cancelUnpay()" [disabled]="unpaying()">
+          Cancelar
+        </button>
+        <button class="dialog-confirm-btn" (click)="confirmUnpay()" [disabled]="unpaying()">
+          @if (unpaying()) { Desfazendo… } @else { Desfazer }
         </button>
       </div>
     </div>

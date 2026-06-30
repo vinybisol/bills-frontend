@@ -130,4 +130,34 @@ describe('EntriesService', () => {
     const req = httpMock.expectOne((r) => r.url.endsWith('/entries/income/ie-99') && r.method === 'DELETE');
     req.flush(null, { status: 204, statusText: 'No Content' });
   });
+
+  it('POST /entries/bill/{id}/pay sends actualAmount in body', () => {
+    service.payBillEntry('be-1', 980).subscribe();
+
+    const req = httpMock.expectOne((r) => r.url.endsWith('/entries/bill/be-1/pay') && r.method === 'POST');
+    expect(req.request.body).toEqual({ actualAmount: 980 });
+    req.flush(null);
+  });
+
+  it('POST /entries/bill/{id}/unpay sends POST to the correct URL', () => {
+    service.unpayBillEntry('be-1').subscribe();
+
+    const req = httpMock.expectOne((r) => r.url.endsWith('/entries/bill/be-1/unpay') && r.method === 'POST');
+    req.flush(null);
+  });
+
+  it('POST /entries/income/{id}/receive sends actualAmount in body', () => {
+    service.receiveIncomeEntry('ie-1', 5200).subscribe();
+
+    const req = httpMock.expectOne((r) => r.url.endsWith('/entries/income/ie-1/receive') && r.method === 'POST');
+    expect(req.request.body).toEqual({ actualAmount: 5200 });
+    req.flush(null);
+  });
+
+  it('POST /entries/income/{id}/unreceive sends POST to the correct URL', () => {
+    service.unreceiveIncomeEntry('ie-1').subscribe();
+
+    const req = httpMock.expectOne((r) => r.url.endsWith('/entries/income/ie-1/unreceive') && r.method === 'POST');
+    req.flush(null);
+  });
 });

@@ -14,6 +14,10 @@ describe('MonthEntriesComponent', () => {
     createIncomeEntry: ReturnType<typeof vi.fn>;
     deleteBillEntry: ReturnType<typeof vi.fn>;
     deleteIncomeEntry: ReturnType<typeof vi.fn>;
+    payBillEntry: ReturnType<typeof vi.fn>;
+    unpayBillEntry: ReturnType<typeof vi.fn>;
+    receiveIncomeEntry: ReturnType<typeof vi.fn>;
+    unreceiveIncomeEntry: ReturnType<typeof vi.fn>;
   };
   let projectionMock: { generateYear: ReturnType<typeof vi.fn> };
   let billsMock: { list: ReturnType<typeof vi.fn> };
@@ -131,6 +135,10 @@ describe('MonthEntriesComponent', () => {
       createIncomeEntry: vi.fn(() => of(mockEntries.incomes[0])),
       deleteBillEntry: vi.fn(() => of(undefined)),
       deleteIncomeEntry: vi.fn(() => of(undefined)),
+      payBillEntry: vi.fn(() => of(undefined)),
+      unpayBillEntry: vi.fn(() => of(undefined)),
+      receiveIncomeEntry: vi.fn(() => of(undefined)),
+      unreceiveIncomeEntry: vi.fn(() => of(undefined)),
     };
     projectionMock = {
       generateYear: vi.fn(() => of(structuredClone(projectionResult))),
@@ -443,5 +451,102 @@ describe('MonthEntriesComponent', () => {
       'Este lançamento já está pago. Desfaça o pagamento antes de remover.',
     );
     expect(component.deleteConfirmId()).toBe('be-1');
+  });
+
+  // --- Pay / receive ---
+
+  it('requestPay sets payDialogId, type, and pre-fills plannedAmount', () => {
+    const component = createComponent();
+    component.requestPay('be-1', 'bill', 1500);
+    expect(component.payDialogId()).toBe('be-1');
+    expect(component.payDialogType()).toBe('bill');
+    expect(component.payActualAmount()).toBe(1500);
+    expect(component.payError()).toBeNull();
+  });
+
+  it('cancelPay clears payDialogId', () => {
+    const component = createComponent();
+    component.requestPay('be-1', 'bill', 1500);
+    component.cancelPay();
+    expect(component.payDialogId()).toBeNull();
+  });
+
+  it('confirmPay calls payBillEntry with actualAmount and reloads on success', () => {
+    const component = createComponent();
+    const initialCalls = (serviceMock.getEntries as ReturnType<typeof vi.fn>).mock.calls.length;
+
+    component.requestPay('be-1', 'bill', 1500);
+    component.confirmPay();
+
+    expect(serviceMock.payBillEntry).toHaveBeenCalledWith('be-1', 1500);
+    expect((serviceMock.getEntries as ReturnType<typeof vi.fn>).mock.calls.length).toBeGreaterThan(initialCalls);
+    expect(component.payDialogId()).toBeNull();
+    expect(component.paying()).toBe(false);
+  });
+
+  it('confirmPay calls receiveIncomeEntry for income type', () => {
+    const component = createComponent();
+    component.requestPay('ie-1', 'income', 5000);
+    component.confirmPay();
+
+    expect(serviceMock.receiveIncomeEntry).toHaveBeenCalledWith('ie-1', 5000);
+  });
+
+  it('confirmPay shows error on service failure and stays open', () => {
+    serviceMock.payBillEntry = vi.fn(() => throwError(() => new Error('server error')));
+    const component = createComponent();
+    component.requestPay('be-1', 'bill', 1500);
+    component.confirmPay();
+
+    expect(component.payError()).toBe('Falha ao registrar o pagamento. Tente novamente.');
+    expect(component.payDialogId()).toBe('be-1');
+    expect(component.paying()).toBe(false);
+  });
+
+  // --- Unpay / unreceive ---
+
+  it('requestUnpay sets unpayConfirmId and type', () => {
+    const component = createComponent();
+    component.requestUnpay('be-2', 'bill');
+    expect(component.unpayConfirmId()).toBe('be-2');
+    expect(component.unpayConfirmType()).toBe('bill');
+  });
+
+  it('cancelUnpay clears unpayConfirmId', () => {
+    const component = createComponent();
+    component.requestUnpay('be-2', 'bill');
+    component.cancelUnpay();
+    expect(component.unpayConfirmId()).toBeNull();
+  });
+
+  it('confirmUnpay calls unpayBillEntry and reloads on success', () => {
+    const component = createComponent();
+    const initialCalls = (serviceMock.getEntries as ReturnType<typeof vi.fn>).mock.calls.length;
+
+    component.requestUnpay('be-2', 'bill');
+    component.confirmUnpay();
+
+    expect(serviceMock.unpayBillEntry).toHaveBeenCalledWith('be-2');
+    expect((serviceMock.getEntries as ReturnType<typeof vi.fn>).mock.calls.length).toBeGreaterThan(initialCalls);
+    expect(component.unpayConfirmId()).toBeNull();
+  });
+
+  it('confirmUnpay calls unreceiveIncomeEntry for income type', () => {
+    const component = createComponent();
+    component.requestUnpay('ie-1', 'income');
+    component.confirmUnpay();
+
+    expect(serviceMock.unreceiveIncomeEntry).toHaveBeenCalledWith('ie-1');
+  });
+
+  it('confirmUnpay shows error on service failure', () => {
+    serviceMock.unpayBillEntry = vi.fn(() => throwError(() => new Error('server error')));
+    const component = createComponent();
+    component.requestUnpay('be-2', 'bill');
+    component.confirmUnpay();
+
+    expect(component.unpayError()).toBe('Falha ao desfazer o pagamento. Tente novamente.');
+    expect(component.unpayConfirmId()).toBe('be-2');
+    expect(component.unpaying()).toBe(false);
   });
 });
