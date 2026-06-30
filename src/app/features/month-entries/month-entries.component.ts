@@ -84,6 +84,21 @@ export class MonthEntriesComponent {
   readonly addAvulsoSubmitting = signal(false);
   readonly addAvulsoError = signal<string | null>(null);
 
+  // --- Pay / receive dialog ---
+
+  readonly payDialogId = signal<string | null>(null);
+  readonly payDialogType = signal<'bill' | 'income'>('bill');
+  readonly payActualAmount = signal<number>(0);
+  readonly paying = signal(false);
+  readonly payError = signal<string | null>(null);
+
+  // --- Unpay / unreceive confirmation ---
+
+  readonly unpayConfirmId = signal<string | null>(null);
+  readonly unpayConfirmType = signal<'bill' | 'income'>('bill');
+  readonly unpaying = signal(false);
+  readonly unpayError = signal<string | null>(null);
+
   // --- Delete entry confirmation ---
 
   readonly deleteConfirmId = signal<string | null>(null);
@@ -239,6 +254,87 @@ export class MonthEntriesComponent {
             ? 'Este avulso já foi lançado neste mês.'
             : 'Falha ao adicionar o lançamento. Tente novamente.',
         );
+      },
+    });
+  }
+
+  // --- Pay / receive methods ---
+
+  requestPay(id: string, type: 'bill' | 'income', plannedAmount: number): void {
+    this.payDialogId.set(id);
+    this.payDialogType.set(type);
+    this.payActualAmount.set(plannedAmount);
+    this.payError.set(null);
+  }
+
+  cancelPay(): void {
+    if (this.paying()) return;
+    this.payDialogId.set(null);
+  }
+
+  handlePayAmountChange(event: Event): void {
+    this.payActualAmount.set(+(event.target as HTMLInputElement).value);
+  }
+
+  confirmPay(): void {
+    const id = this.payDialogId();
+    if (!id || this.paying()) return;
+
+    this.paying.set(true);
+    this.payError.set(null);
+
+    const obs$: Observable<unknown> =
+      this.payDialogType() === 'bill'
+        ? this.service.payBillEntry(id, this.payActualAmount())
+        : this.service.receiveIncomeEntry(id, this.payActualAmount());
+
+    obs$.subscribe({
+      next: () => {
+        this.paying.set(false);
+        this.payDialogId.set(null);
+        this.load();
+      },
+      error: () => {
+        this.paying.set(false);
+        this.payError.set('Falha ao registrar o pagamento. Tente novamente.');
+      },
+    });
+  }
+
+  // --- Unpay / unreceive methods ---
+
+  requestUnpay(id: string, type: 'bill' | 'income'): void {
+    this.unpayConfirmId.set(id);
+    this.unpayConfirmType.set(type);
+    this.unpayError.set(null);
+  }
+
+  cancelUnpay(): void {
+    if (this.unpaying()) return;
+    this.unpayConfirmId.set(null);
+  }
+
+  confirmUnpay(): void {
+    const id = this.unpayConfirmId();
+    if (!id || this.unpaying()) return;
+
+    this.unpaying.set(true);
+    this.unpayError.set(null);
+
+    const obs$: Observable<unknown> =
+      this.unpayConfirmType() === 'bill'
+        ? this.service.unpayBillEntry(id)
+        : this.service.unreceiveIncomeEntry(id);
+
+    obs$.subscribe({
+      next: () => {
+        this.unpaying.set(false);
+        this.unpayConfirmId.set(null);
+        this.load();
+      },
+      error: () => {
+        this.unpaying.set(false);
+        this.unpayError.set('Falha ao desfazer o pagamento. Tente novamente.');
       },
     });
   }

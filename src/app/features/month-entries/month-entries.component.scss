@@ -561,3 +561,52 @@
     background: #962d22;
   }
 }
+
+.dialog-green-btn {
+  background: #1a6b3a;
+
+  &:active {
+    background: #15562e;
+  }
+}
+
+/* Entry action row */
+.entry-actions {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin-top: 0.25rem;
+  padding-top: 0.375rem;
+  border-top: 1px solid #f0f0f0;
+}
+
+.pay-entry-btn {
+  flex: 1;
+  padding: 0.5rem;
+  border: 1px solid #2ecc71;
+  border-radius: 0.375rem;
+  background: none;
+  color: #1a6b3a;
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  text-align: center;
+
+  &:active {
+    background: #d1fae5;
+  }
+}
+
+.unpay-entry-btn {
+  font-size: 0.8rem;
+  color: #888;
+  background: none;
+  border: 1px solid #ddd;
+  border-radius: 0.375rem;
+  padding: 0.375rem 0.75rem;
+  cursor: pointer;
+
+  &:active {
+    background: #f0f0f0;
+  }
+}
