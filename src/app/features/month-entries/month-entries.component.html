@@ -1,0 +1,153 @@
+<div class="page">
+  <!-- Month navigator -->
+  <header class="month-nav">
+    <button class="nav-btn" (click)="prevMonth()" aria-label="Mês anterior">&#8249;</button>
+    <span class="period-label" [class.period-past]="periodKind() === 'past'" [class.period-future]="periodKind() === 'future'">
+      {{ periodLabel() }}
+    </span>
+    <button class="nav-btn" (click)="nextMonth()" aria-label="Próximo mês">&#8250;</button>
+  </header>
+
+  <!-- Loading skeleton -->
+  @if (loading()) {
+    <div class="skeleton-list" aria-busy="true" aria-label="Carregando lançamentos">
+      @for (i of [1, 2, 3, 4]; track i) {
+        <div class="skeleton-card"></div>
+      }
+    </div>
+  }
+
+  <!-- Error state -->
+  @if (!loading() && error()) {
+    <div class="error-state">
+      <p class="error-msg">{{ error() }}</p>
+      <button class="retry-btn" (click)="load()">Tentar novamente</button>
+    </div>
+  }
+
+  <!-- Empty state -->
+  @if (isEmpty()) {
+    <div class="empty-state">
+      <p class="empty-msg">Nenhum lançamento para este mês.</p>
+      <p class="empty-hint">Gere os lançamentos do ano para começar.</p>
+    </div>
+  }
+
+  <!-- Content -->
+  @if (!loading() && !error() && !isEmpty()) {
+    <!-- Bills section -->
+    <section class="entries-section">
+      <h2 class="section-title">Despesas</h2>
+
+      @if (bills().length === 0) {
+        <p class="no-items">Sem despesas neste mês.</p>
+      }
+
+      @for (bill of bills(); track bill.id) {
+        <div class="entry-card" [class.entry-paid]="bill.paid">
+          <div class="entry-main">
+            <span class="entry-name">{{ bill.name }}</span>
+            <span class="entry-category">{{ bill.category }}</span>
+          </div>
+
+          <div class="entry-amounts">
+            <span class="amount-planned">R$ {{ formatAmount(bill.plannedAmount) }}</span>
+            @if (bill.actualAmount !== null) {
+              <span class="amount-actual">R$ {{ formatAmount(bill.actualAmount) }}</span>
+            }
+          </div>
+
+          <div class="entry-meta">
+            @if (bill.splitRatio < 1) {
+              <span class="split-badge">{{ formatSplit(bill.splitRatio) }} · Minha parte: R$ {{ formatAmount(bill.myShare) }}</span>
+              @if (bill.person) {
+                <span class="person-badge">{{ bill.person }}</span>
+              }
+              @if (bill.receivable) {
+                <span class="receivable-badge" [class.received]="bill.received">
+                  {{ bill.received ? 'Recebido' : 'A receber' }}
+                </span>
+              }
+            }
+            <span class="status-badge" [class.status-paid]="bill.paid" [class.status-pending]="!bill.paid">
+              {{ bill.paid ? 'Pago' : 'Pendente' }}
+            </span>
+          </div>
+        </div>
+      }
+    </section>
+
+    <!-- Incomes section -->
+    <section class="entries-section">
+      <h2 class="section-title">Receitas</h2>
+
+      @if (incomes().length === 0) {
+        <p class="no-items">Sem receitas neste mês.</p>
+      }
+
+      @for (income of incomes(); track income.id) {
+        <div class="entry-card" [class.entry-received]="income.received">
+          <div class="entry-main">
+            <span class="entry-name">{{ income.name }}</span>
+          </div>
+
+          <div class="entry-amounts">
+            <span class="amount-planned">R$ {{ formatAmount(income.plannedAmount) }}</span>
+            @if (income.actualAmount !== null) {
+              <span class="amount-actual">R$ {{ formatAmount(income.actualAmount) }}</span>
+            }
+          </div>
+
+          <div class="entry-meta">
+            <span class="status-badge" [class.status-paid]="income.received" [class.status-pending]="!income.received">
+              {{ income.received ? 'Recebido' : 'Pendente' }}
+            </span>
+          </div>
+        </div>
+      }
+    </section>
+
+    <!-- Summary -->
+    @if (totals()) {
+      <section class="summary-section">
+        <h2 class="section-title">Resumo do Mês</h2>
+
+        <div class="summary-grid">
+          <div class="summary-row">
+            <span class="summary-label">Despesas previstas</span>
+            <span class="summary-value">R$ {{ formatAmount(totals()!.billsPlanned) }}</span>
+          </div>
+          <div class="summary-row">
+            <span class="summary-label">Minha parte</span>
+            <span class="summary-value">R$ {{ formatAmount(totals()!.myShare) }}</span>
+          </div>
+          <div class="summary-row">
+            <span class="summary-label">A receber</span>
+            <span class="summary-value positive">R$ {{ formatAmount(totals()!.receivable) }}</span>
+          </div>
+          <div class="summary-row">
+            <span class="summary-label">Receitas previstas</span>
+            <span class="summary-value positive">R$ {{ formatAmount(totals()!.incomesPlanned) }}</span>
+          </div>
+          <div class="summary-row">
+            <span class="summary-label">Receitas recebidas</span>
+            <span class="summary-value positive">R$ {{ formatAmount(totals()!.incomesEffective) }}</span>
+          </div>
+          <div class="summary-divider"></div>
+          <div class="summary-row summary-balance">
+            <span class="summary-label">Saldo previsto</span>
+            <span class="summary-value" [class.negative]="isSaldoPrevistoNegative()">
+              R$ {{ formatAmount(totals()!.saldoPrevisto) }}
+            </span>
+          </div>
+          <div class="summary-row summary-balance">
+            <span class="summary-label">Saldo real</span>
+            <span class="summary-value" [class.negative]="isSaldoRealNegative()">
+              R$ {{ formatAmount(totals()!.saldoReal) }}
+            </span>
+          </div>
+        </div>
+      </section>
+    }
+  }
+</div>
