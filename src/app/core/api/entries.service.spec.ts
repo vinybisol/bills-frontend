@@ -160,4 +160,38 @@ describe('EntriesService', () => {
     const req = httpMock.expectOne((r) => r.url.endsWith('/entries/income/ie-1/unreceive') && r.method === 'POST');
     req.flush(null);
   });
+
+  it('PATCH /entries/bill/{id} sends PATCH with body and returns BillEntry', () => {
+    const mockBillEntry: BillEntry = mockEntries.bills[0];
+    let result: BillEntry | undefined;
+
+    service.patchBillEntry('be-1', { plannedAmount: 1600, actualAmount: 1550 }).subscribe((r) => (result = r));
+
+    const req = httpMock.expectOne((r) => r.url.endsWith('/entries/bill/be-1') && r.method === 'PATCH');
+    expect(req.request.body).toEqual({ plannedAmount: 1600, actualAmount: 1550 });
+    req.flush(mockBillEntry);
+
+    expect(result).toEqual(mockBillEntry);
+  });
+
+  it('PATCH /entries/bill/{id} with only plannedAmount sends correct partial body', () => {
+    service.patchBillEntry('be-2', { plannedAmount: 900 }).subscribe();
+
+    const req = httpMock.expectOne((r) => r.url.endsWith('/entries/bill/be-2') && r.method === 'PATCH');
+    expect(req.request.body).toEqual({ plannedAmount: 900 });
+    req.flush({});
+  });
+
+  it('PATCH /entries/income/{id} sends PATCH with body and returns IncomeEntry', () => {
+    const mockIncomeEntry: IncomeEntry = mockEntries.incomes[0];
+    let result: IncomeEntry | undefined;
+
+    service.patchIncomeEntry('ie-1', { plannedAmount: 5500, actualAmount: 5400 }).subscribe((r) => (result = r));
+
+    const req = httpMock.expectOne((r) => r.url.endsWith('/entries/income/ie-1') && r.method === 'PATCH');
+    expect(req.request.body).toEqual({ plannedAmount: 5500, actualAmount: 5400 });
+    req.flush(mockIncomeEntry);
+
+    expect(result).toEqual(mockIncomeEntry);
+  });
 });
