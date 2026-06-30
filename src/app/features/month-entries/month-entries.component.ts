@@ -1,5 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { EntriesService, type BillEntry, type IncomeEntry, type MonthEntries, type MonthTotals } from '../../core/api/entries.service';
+import { ProjectionService, type ProjectionResult } from '../../core/api/projection.service';
 
 const MONTH_NAMES = [
   'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
@@ -15,8 +16,11 @@ const MONTH_NAMES = [
 })
 export class MonthEntriesComponent {
   private readonly service = inject(EntriesService);
+  private readonly projectionService = inject(ProjectionService);
 
   private readonly today = new Date();
+
+  // --- Period navigation ---
 
   readonly year = signal(this.today.getFullYear());
   readonly month = signal(this.today.getMonth() + 1);
@@ -37,13 +41,8 @@ export class MonthEntriesComponent {
     () => !this.loading() && !this.error() && this.bills().length === 0 && this.incomes().length === 0,
   );
 
-  readonly isSaldoRealNegative = computed(
-    () => (this.totals()?.saldoReal ?? 0) < 0,
-  );
-
-  readonly isSaldoPrevistoNegative = computed(
-    () => (this.totals()?.saldoPrevisto ?? 0) < 0,
-  );
+  readonly isSaldoRealNegative = computed(() => (this.totals()?.saldoReal ?? 0) < 0);
+  readonly isSaldoPrevistoNegative = computed(() => (this.totals()?.saldoPrevisto ?? 0) < 0);
 
   readonly periodKind = computed<'past' | 'present' | 'future'>(() => {
     const y = this.year();
@@ -55,9 +54,22 @@ export class MonthEntriesComponent {
     return 'future';
   });
 
+  // --- Generate year dialog ---
+
+  readonly currentYear = this.today.getFullYear();
+  readonly nextYear = this.currentYear + 1;
+
+  readonly showGenerateDialog = signal(false);
+  readonly generateTargetYear = signal(this.currentYear);
+  readonly generating = signal(false);
+  readonly generateError = signal<string | null>(null);
+  readonly generateResult = signal<ProjectionResult | null>(null);
+
   constructor() {
     this.load();
   }
+
+  // --- Period navigation methods ---
 
   load(): void {
     this.loading.set(true);
@@ -97,6 +109,41 @@ export class MonthEntriesComponent {
     }
     this.load();
   }
+
+  // --- Generate year methods ---
+
+  openGenerateDialog(): void {
+    this.generateTargetYear.set(this.currentYear);
+    this.generateError.set(null);
+    this.generateResult.set(null);
+    this.showGenerateDialog.set(true);
+  }
+
+  closeGenerateDialog(): void {
+    if (this.generating()) return;
+    this.showGenerateDialog.set(false);
+    this.generateError.set(null);
+  }
+
+  confirmGenerate(): void {
+    if (this.generating()) return;
+    this.generating.set(true);
+    this.generateError.set(null);
+
+    this.projectionService.generateYear(this.generateTargetYear()).subscribe({
+      next: (result) => {
+        this.generateResult.set(result);
+        this.generating.set(false);
+        this.load();
+      },
+      error: () => {
+        this.generateError.set('Falha ao gerar os lançamentos. Tente novamente.');
+        this.generating.set(false);
+      },
+    });
+  }
+
+  // --- Formatting helpers ---
 
   formatAmount(value: number | null): string {
     if (value === null) return '—';

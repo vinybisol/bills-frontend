@@ -8,6 +8,13 @@
     <button class="nav-btn" (click)="nextMonth()" aria-label="Próximo mês">&#8250;</button>
   </header>
 
+  <!-- Year actions bar (always visible) -->
+  <div class="year-actions">
+    <button class="generate-btn" (click)="openGenerateDialog()" [disabled]="loading()">
+      &#9654; Gerar ano
+    </button>
+  </div>
+
   <!-- Loading skeleton -->
   @if (loading()) {
     <div class="skeleton-list" aria-busy="true" aria-label="Carregando lançamentos">
@@ -30,6 +37,7 @@
     <div class="empty-state">
       <p class="empty-msg">Nenhum lançamento para este mês.</p>
       <p class="empty-hint">Gere os lançamentos do ano para começar.</p>
+      <button class="generate-cta-btn" (click)="openGenerateDialog()">Gerar ano {{ currentYear }}</button>
     </div>
   }
 
@@ -151,3 +159,69 @@
     }
   }
 </div>
+
+<!-- Generate year dialog (mobile bottom sheet) -->
+@if (showGenerateDialog()) {
+  <div class="dialog-overlay" (click)="closeGenerateDialog()" role="presentation">
+    <div class="dialog-sheet" (click)="$event.stopPropagation()" role="dialog" aria-modal="true" aria-labelledby="dialog-title">
+
+      <!-- Success state -->
+      @if (generateResult()) {
+        <div class="dialog-success">
+          <p class="success-title">&#10003; Ano gerado com sucesso!</p>
+          <p class="success-detail">
+            {{ generateResult()!.billEntriesCreated }} despesa(s) e
+            {{ generateResult()!.incomeEntriesCreated }} receita(s) geradas para {{ generateResult()!.year }}.
+            @if (generateResult()!.skipped > 0) {
+              {{ generateResult()!.skipped }} lançamento(s) já existiam e foram mantidos.
+            }
+          </p>
+          <button class="dialog-close-btn" (click)="closeGenerateDialog()">Fechar</button>
+        </div>
+      } @else {
+        <!-- Confirmation state -->
+        <h2 id="dialog-title" class="dialog-title">Gerar lançamentos do ano</h2>
+
+        <p class="dialog-body">
+          Esta ação gera as despesas e receitas recorrentes para todos os 12 meses do ano selecionado.
+          Lançamentos já existentes ou pagos não são afetados.
+        </p>
+
+        <!-- Year selector -->
+        <div class="year-selector">
+          <button
+            class="year-option"
+            [class.year-selected]="generateTargetYear() === currentYear"
+            (click)="generateTargetYear.set(currentYear)">
+            {{ currentYear }}
+          </button>
+          <button
+            class="year-option"
+            [class.year-selected]="generateTargetYear() === nextYear"
+            (click)="generateTargetYear.set(nextYear)">
+            {{ nextYear }} (virada de ano)
+          </button>
+        </div>
+
+        <!-- Error -->
+        @if (generateError()) {
+          <p class="dialog-error">{{ generateError() }}</p>
+        }
+
+        <!-- Actions -->
+        <div class="dialog-actions">
+          <button class="dialog-cancel-btn" (click)="closeGenerateDialog()" [disabled]="generating()">
+            Cancelar
+          </button>
+          <button class="dialog-confirm-btn" (click)="confirmGenerate()" [disabled]="generating()">
+            @if (generating()) {
+              Gerando…
+            } @else {
+              Gerar {{ generateTargetYear() }}
+            }
+          </button>
+        </div>
+      }
+    </div>
+  </div>
+}
