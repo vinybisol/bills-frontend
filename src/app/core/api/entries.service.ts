@@ -116,6 +116,11 @@ export class EntriesService {
     return this.http.post<void>(`${this.baseUrl}/bill/${id}/unpay`, {});
   }
 
+  /** Updates plannedAmount and/or actualAmount of an unpaid bill entry. Returns 409 if frozen. */
+  patchBillEntry(id: string, body: { plannedAmount?: number; actualAmount?: number }): Observable<BillEntry> {
+    return this.http.patch<BillEntry>(`${this.baseUrl}/bill/${id}`, body);
+  }
+
   /** Marks an income entry as received. actualAmount defaults to plannedAmount on the server if omitted. */
   receiveIncomeEntry(id: string, actualAmount?: number): Observable<void> {
     return this.http.post<void>(`${this.baseUrl}/income/${id}/receive`, { actualAmount });
@@ -124,5 +129,10 @@ export class EntriesService {
   /** Reverses a prior receive, unfreezing the entry for editing. */
   unreceiveIncomeEntry(id: string): Observable<void> {
     return this.http.post<void>(`${this.baseUrl}/income/${id}/unreceive`, {});
+  }
+
+  /** Updates plannedAmount and/or actualAmount of an unreceived income entry. Returns 409 if frozen. */
+  patchIncomeEntry(id: string, body: { plannedAmount?: number; actualAmount?: number }): Observable<IncomeEntry> {
+    return this.http.patch<IncomeEntry>(`${this.baseUrl}/income/${id}`, body);
   }
 }

@@ -99,6 +99,15 @@ export class MonthEntriesComponent {
   readonly unpaying = signal(false);
   readonly unpayError = signal<string | null>(null);
 
+  // --- Edit entry dialog (PATCH planned/actual for unpaid entries) ---
+
+  readonly editEntryId = signal<string | null>(null);
+  readonly editEntryType = signal<'bill' | 'income'>('bill');
+  readonly editPlannedAmount = signal<number>(0);
+  readonly editActualAmount = signal<number | null>(null);
+  readonly editing = signal(false);
+  readonly editError = signal<string | null>(null);
+
   // --- Delete entry confirmation ---
 
   readonly deleteConfirmId = signal<string | null>(null);
@@ -335,6 +344,65 @@ export class MonthEntriesComponent {
       error: () => {
         this.unpaying.set(false);
         this.unpayError.set('Falha ao desfazer o pagamento. Tente novamente.');
+      },
+    });
+  }
+
+  // --- Edit entry methods ---
+
+  requestEdit(id: string, type: 'bill' | 'income', plannedAmount: number, actualAmount: number | null): void {
+    this.editEntryId.set(id);
+    this.editEntryType.set(type);
+    this.editPlannedAmount.set(plannedAmount);
+    this.editActualAmount.set(actualAmount);
+    this.editError.set(null);
+  }
+
+  cancelEdit(): void {
+    if (this.editing()) return;
+    this.editEntryId.set(null);
+  }
+
+  handleEditPlannedChange(event: Event): void {
+    this.editPlannedAmount.set(+(event.target as HTMLInputElement).value);
+  }
+
+  handleEditActualChange(event: Event): void {
+    const val = (event.target as HTMLInputElement).value;
+    this.editActualAmount.set(val === '' ? null : +val);
+  }
+
+  confirmEdit(): void {
+    const id = this.editEntryId();
+    if (!id || this.editing()) return;
+
+    this.editing.set(true);
+    this.editError.set(null);
+
+    const body: { plannedAmount?: number; actualAmount?: number } = {
+      plannedAmount: this.editPlannedAmount(),
+    };
+    const actual = this.editActualAmount();
+    if (actual !== null) body.actualAmount = actual;
+
+    const obs$: Observable<unknown> =
+      this.editEntryType() === 'bill'
+        ? this.service.patchBillEntry(id, body)
+        : this.service.patchIncomeEntry(id, body);
+
+    obs$.subscribe({
+      next: () => {
+        this.editing.set(false);
+        this.editEntryId.set(null);
+        this.load();
+      },
+      error: (err: HttpErrorResponse) => {
+        this.editing.set(false);
+        this.editError.set(
+          err.status === 409
+            ? 'Lançamento já está pago. Desfaça o pagamento antes de editar.'
+            : 'Falha ao salvar as alterações. Tente novamente.',
+        );
       },
     });
   }

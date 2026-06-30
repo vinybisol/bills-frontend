@@ -18,6 +18,8 @@ describe('MonthEntriesComponent', () => {
     unpayBillEntry: ReturnType<typeof vi.fn>;
     receiveIncomeEntry: ReturnType<typeof vi.fn>;
     unreceiveIncomeEntry: ReturnType<typeof vi.fn>;
+    patchBillEntry: ReturnType<typeof vi.fn>;
+    patchIncomeEntry: ReturnType<typeof vi.fn>;
   };
   let projectionMock: { generateYear: ReturnType<typeof vi.fn> };
   let billsMock: { list: ReturnType<typeof vi.fn> };
@@ -139,6 +141,8 @@ describe('MonthEntriesComponent', () => {
       unpayBillEntry: vi.fn(() => of(undefined)),
       receiveIncomeEntry: vi.fn(() => of(undefined)),
       unreceiveIncomeEntry: vi.fn(() => of(undefined)),
+      patchBillEntry: vi.fn(() => of(mockEntries.bills[0])),
+      patchIncomeEntry: vi.fn(() => of(mockEntries.incomes[0])),
     };
     projectionMock = {
       generateYear: vi.fn(() => of(structuredClone(projectionResult))),
@@ -548,5 +552,91 @@ describe('MonthEntriesComponent', () => {
     expect(component.unpayError()).toBe('Falha ao desfazer o pagamento. Tente novamente.');
     expect(component.unpayConfirmId()).toBe('be-2');
     expect(component.unpaying()).toBe(false);
+  });
+
+  // --- Edit entry (PATCH) ---
+
+  it('requestEdit sets editEntryId, type, and amounts', () => {
+    const component = createComponent();
+
+    component.requestEdit('be-1', 'bill', 1500, 1450);
+
+    expect(component.editEntryId()).toBe('be-1');
+    expect(component.editEntryType()).toBe('bill');
+    expect(component.editPlannedAmount()).toBe(1500);
+    expect(component.editActualAmount()).toBe(1450);
+    expect(component.editError()).toBeNull();
+  });
+
+  it('cancelEdit clears editEntryId', () => {
+    const component = createComponent();
+    component.requestEdit('be-1', 'bill', 1500, null);
+
+    component.cancelEdit();
+
+    expect(component.editEntryId()).toBeNull();
+  });
+
+  it('confirmEdit calls patchBillEntry with plannedAmount when actualAmount is null', () => {
+    const component = createComponent();
+    component.requestEdit('be-1', 'bill', 1600, null);
+
+    component.confirmEdit();
+
+    expect(serviceMock.patchBillEntry).toHaveBeenCalledWith('be-1', { plannedAmount: 1600 });
+  });
+
+  it('confirmEdit calls patchBillEntry with both amounts when actualAmount is set', () => {
+    const component = createComponent();
+    component.requestEdit('be-1', 'bill', 1600, 1550);
+
+    component.confirmEdit();
+
+    expect(serviceMock.patchBillEntry).toHaveBeenCalledWith('be-1', { plannedAmount: 1600, actualAmount: 1550 });
+  });
+
+  it('confirmEdit calls patchIncomeEntry for income type', () => {
+    const component = createComponent();
+    component.requestEdit('ie-1', 'income', 5500, null);
+
+    component.confirmEdit();
+
+    expect(serviceMock.patchIncomeEntry).toHaveBeenCalledWith('ie-1', { plannedAmount: 5500 });
+  });
+
+  it('confirmEdit reloads on success and closes dialog', () => {
+    const component = createComponent();
+    component.requestEdit('be-1', 'bill', 1600, null);
+    vi.clearAllMocks();
+    serviceMock.getEntries = vi.fn(() => of(structuredClone(mockEntries)));
+    serviceMock.patchBillEntry = vi.fn(() => of(mockEntries.bills[0]));
+
+    component.confirmEdit();
+
+    expect(serviceMock.getEntries).toHaveBeenCalled();
+    expect(component.editEntryId()).toBeNull();
+    expect(component.editing()).toBe(false);
+  });
+
+  it('confirmEdit shows imutabilidade message on 409', () => {
+    serviceMock.patchBillEntry = vi.fn(() => throwError(() => ({ status: 409 })));
+    const component = createComponent();
+    component.requestEdit('be-1', 'bill', 1600, null);
+
+    component.confirmEdit();
+
+    expect(component.editError()).toBe('Lançamento já está pago. Desfaça o pagamento antes de editar.');
+    expect(component.editEntryId()).toBe('be-1');
+    expect(component.editing()).toBe(false);
+  });
+
+  it('confirmEdit shows generic error on other failure', () => {
+    serviceMock.patchBillEntry = vi.fn(() => throwError(() => ({ status: 500 })));
+    const component = createComponent();
+    component.requestEdit('be-1', 'bill', 1600, null);
+
+    component.confirmEdit();
+
+    expect(component.editError()).toBe('Falha ao salvar as alterações. Tente novamente.');
   });
 });

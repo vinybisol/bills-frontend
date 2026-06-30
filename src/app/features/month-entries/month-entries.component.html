@@ -68,6 +68,9 @@
             @if (bill.actualAmount !== null) {
               <span class="amount-actual">R$ {{ formatAmount(bill.actualAmount) }}</span>
             }
+            @if (bill.paid) {
+              <span class="locked-indicator" aria-label="Lançamento congelado" title="Pago — desfaça para editar">&#128274;</span>
+            }
           </div>
 
           <div class="entry-meta">
@@ -91,6 +94,9 @@
             @if (!bill.paid) {
               <button class="pay-entry-btn" (click)="requestPay(bill.id, 'bill', bill.plannedAmount)">
                 Marcar pago
+              </button>
+              <button class="edit-entry-btn" (click)="requestEdit(bill.id, 'bill', bill.plannedAmount, bill.actualAmount)" aria-label="Editar valores">
+                Editar
               </button>
               <button class="delete-entry-btn" (click)="requestDelete(bill.id, 'bill')" aria-label="Remover lançamento">
                 &#128465;
@@ -129,6 +135,9 @@
             @if (income.actualAmount !== null) {
               <span class="amount-actual">R$ {{ formatAmount(income.actualAmount) }}</span>
             }
+            @if (income.received) {
+              <span class="locked-indicator" aria-label="Lançamento congelado" title="Recebido — desfaça para editar">&#128274;</span>
+            }
           </div>
 
           <div class="entry-meta">
@@ -141,6 +150,9 @@
             @if (!income.received) {
               <button class="pay-entry-btn" (click)="requestPay(income.id, 'income', income.plannedAmount)">
                 Marcar recebido
+              </button>
+              <button class="edit-entry-btn" (click)="requestEdit(income.id, 'income', income.plannedAmount, income.actualAmount)" aria-label="Editar valores">
+                Editar
               </button>
               <button class="delete-entry-btn" (click)="requestDelete(income.id, 'income')" aria-label="Remover lançamento">
                 &#128465;
@@ -419,6 +431,42 @@
         </button>
         <button class="dialog-confirm-btn dialog-danger-btn" (click)="confirmDelete()" [disabled]="deleting()">
           @if (deleting()) { Removendo… } @else { Remover }
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Edit entry dialog (PATCH planned/actual for unpaid entries) -->
+@if (editEntryId()) {
+  <div class="dialog-overlay" (click)="cancelEdit()" role="presentation">
+    <div class="dialog-sheet" (click)="$event.stopPropagation()" role="dialog" aria-modal="true" aria-labelledby="edit-title">
+      <h2 id="edit-title" class="dialog-title">
+        Editar {{ editEntryType() === 'bill' ? 'despesa' : 'receita' }}
+      </h2>
+
+      <div class="form-field">
+        <label class="form-label" for="edit-planned">Valor previsto (R$)</label>
+        <input id="edit-planned" type="number" class="form-input" min="0" step="0.01"
+          [value]="editPlannedAmount()" (input)="handleEditPlannedChange($event)" />
+      </div>
+
+      <div class="form-field">
+        <label class="form-label" for="edit-actual">Valor real (R$, opcional)</label>
+        <input id="edit-actual" type="number" class="form-input" min="0" step="0.01"
+          [value]="editActualAmount() ?? ''" (input)="handleEditActualChange($event)" />
+      </div>
+
+      @if (editError()) {
+        <p class="dialog-error">{{ editError() }}</p>
+      }
+
+      <div class="dialog-actions">
+        <button class="dialog-cancel-btn" (click)="cancelEdit()" [disabled]="editing()">
+          Cancelar
+        </button>
+        <button class="dialog-confirm-btn dialog-green-btn" (click)="confirmEdit()" [disabled]="editing()">
+          @if (editing()) { Salvando… } @else { Salvar }
         </button>
       </div>
     </div>
