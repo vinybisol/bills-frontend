@@ -3,7 +3,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { EntriesService, type BillEntry, type IncomeEntry, type MonthEntries, type MonthTotals } from '../../core/api/entries.service';
 import { ProjectionService, type ProjectionResult } from '../../core/api/projection.service';
-import { BillsService, type Bill } from '../../core/api/bills.service';
+import { BillsService, type Bill, type RecalculateResult } from '../../core/api/bills.service';
 import { ReceitasService, type Income } from '../../core/api/receitas.service';
 
 const MONTH_NAMES = [
@@ -107,6 +107,17 @@ export class MonthEntriesComponent {
   readonly editActualAmount = signal<number | null>(null);
   readonly editing = signal(false);
   readonly editError = signal<string | null>(null);
+
+  // --- Recalculate (reajuste) dialog ---
+
+  readonly recalcBillId = signal<string | null>(null);
+  readonly recalcBillName = signal<string>('');
+  readonly recalcNewAmount = signal<number>(0);
+  readonly recalcFromYear = signal<number>(0);
+  readonly recalcFromMonth = signal<number>(0);
+  readonly recalculating = signal(false);
+  readonly recalcError = signal<string | null>(null);
+  readonly recalcResult = signal<RecalculateResult | null>(null);
 
   // --- Delete entry confirmation ---
 
@@ -403,6 +414,62 @@ export class MonthEntriesComponent {
             ? 'Lançamento já está pago. Desfaça o pagamento antes de editar.'
             : 'Falha ao salvar as alterações. Tente novamente.',
         );
+      },
+    });
+  }
+
+  // --- Recalculate methods ---
+
+  requestRecalculate(billId: string, billName: string, plannedAmount: number): void {
+    this.recalcBillId.set(billId);
+    this.recalcBillName.set(billName);
+    this.recalcNewAmount.set(plannedAmount);
+    this.recalcFromYear.set(this.year());
+    this.recalcFromMonth.set(this.month());
+    this.recalcResult.set(null);
+    this.recalcError.set(null);
+  }
+
+  cancelRecalculate(): void {
+    if (this.recalculating()) return;
+    this.recalcBillId.set(null);
+  }
+
+  handleRecalcAmountChange(event: Event): void {
+    this.recalcNewAmount.set(+(event.target as HTMLInputElement).value);
+  }
+
+  handleRecalcFromMonthChange(event: Event): void {
+    this.recalcFromMonth.set(+(event.target as HTMLInputElement).value);
+  }
+
+  handleRecalcFromYearChange(event: Event): void {
+    this.recalcFromYear.set(+(event.target as HTMLInputElement).value);
+  }
+
+  confirmRecalculate(): void {
+    const billId = this.recalcBillId();
+    if (!billId || this.recalculating()) return;
+
+    this.recalculating.set(true);
+    this.recalcError.set(null);
+    this.recalcResult.set(null);
+
+    this.billsService.recalculate(billId, this.recalcFromYear(), this.recalcFromMonth(), this.recalcNewAmount()).subscribe({
+      next: (result) => {
+        this.recalculating.set(false);
+        this.recalcResult.set(result);
+        this.load();
+      },
+      error: (err: HttpErrorResponse) => {
+        this.recalculating.set(false);
+        if (err.status === 400) {
+          this.recalcError.set('Dados inválidos. Verifique o mês (1–12) e o valor (≥ 0).');
+        } else if (err.status === 404) {
+          this.recalcError.set('Conta não encontrada.');
+        } else {
+          this.recalcError.set('Falha ao aplicar o reajuste. Tente novamente.');
+        }
       },
     });
   }
