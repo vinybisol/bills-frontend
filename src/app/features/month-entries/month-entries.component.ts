@@ -1,6 +1,10 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import { Observable } from 'rxjs';
 import { EntriesService, type BillEntry, type IncomeEntry, type MonthEntries, type MonthTotals } from '../../core/api/entries.service';
 import { ProjectionService, type ProjectionResult } from '../../core/api/projection.service';
+import { BillsService, type Bill } from '../../core/api/bills.service';
+import { ReceitasService, type Income } from '../../core/api/receitas.service';
 
 const MONTH_NAMES = [
   'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
@@ -17,6 +21,8 @@ const MONTH_NAMES = [
 export class MonthEntriesComponent {
   private readonly service = inject(EntriesService);
   private readonly projectionService = inject(ProjectionService);
+  private readonly billsService = inject(BillsService);
+  private readonly receitasService = inject(ReceitasService);
 
   private readonly today = new Date();
 
@@ -64,6 +70,26 @@ export class MonthEntriesComponent {
   readonly generating = signal(false);
   readonly generateError = signal<string | null>(null);
   readonly generateResult = signal<ProjectionResult | null>(null);
+
+  // --- Add one-off entry dialog ---
+
+  readonly showAddAvulsoDialog = signal(false);
+  readonly addAvulsoType = signal<'bill' | 'income'>('bill');
+  readonly allBills = signal<Bill[]>([]);
+  readonly allIncomes = signal<Income[]>([]);
+  readonly oneOffBills = computed(() => this.allBills().filter((b) => b.kind === 'one_off'));
+  readonly oneOffIncomes = computed(() => this.allIncomes().filter((i) => i.kind === 'one_off'));
+  readonly selectedTemplateId = signal<string>('');
+  readonly addAvulsoAmount = signal<number>(0);
+  readonly addAvulsoSubmitting = signal(false);
+  readonly addAvulsoError = signal<string | null>(null);
+
+  // --- Delete entry confirmation ---
+
+  readonly deleteConfirmId = signal<string | null>(null);
+  readonly deleteConfirmType = signal<'bill' | 'income'>('bill');
+  readonly deleting = signal(false);
+  readonly deleteError = signal<string | null>(null);
 
   constructor() {
     this.load();
@@ -139,6 +165,122 @@ export class MonthEntriesComponent {
       error: () => {
         this.generateError.set('Falha ao gerar os lançamentos. Tente novamente.');
         this.generating.set(false);
+      },
+    });
+  }
+
+  // --- Add one-off entry methods ---
+
+  openAddAvulsoDialog(type: 'bill' | 'income'): void {
+    this.addAvulsoType.set(type);
+    this.selectedTemplateId.set('');
+    this.addAvulsoAmount.set(0);
+    this.addAvulsoError.set(null);
+    this.showAddAvulsoDialog.set(true);
+
+    if (type === 'bill' && this.allBills().length === 0) {
+      this.billsService.list().subscribe({ next: (bills) => this.allBills.set(bills) });
+    }
+    if (type === 'income' && this.allIncomes().length === 0) {
+      this.receitasService.list().subscribe({ next: (incomes) => this.allIncomes.set(incomes) });
+    }
+  }
+
+  closeAddAvulsoDialog(): void {
+    if (this.addAvulsoSubmitting()) return;
+    this.showAddAvulsoDialog.set(false);
+  }
+
+  handleTemplateSelectChange(event: Event): void {
+    this.onTemplateChange((event.target as HTMLSelectElement).value);
+  }
+
+  handleAmountInputChange(event: Event): void {
+    this.addAvulsoAmount.set(+(event.target as HTMLInputElement).value);
+  }
+
+  onTemplateChange(id: string): void {
+    this.selectedTemplateId.set(id);
+    if (this.addAvulsoType() === 'bill') {
+      const bill = this.oneOffBills().find((b) => b.id === id);
+      this.addAvulsoAmount.set(bill?.defaultAmount ?? 0);
+    } else {
+      const income = this.oneOffIncomes().find((i) => i.id === id);
+      this.addAvulsoAmount.set(income?.defaultAmount ?? 0);
+    }
+  }
+
+  confirmAddAvulso(): void {
+    const id = this.selectedTemplateId();
+    if (!id || this.addAvulsoSubmitting()) return;
+
+    this.addAvulsoSubmitting.set(true);
+    this.addAvulsoError.set(null);
+
+    const year = this.year();
+    const month = this.month();
+    const plannedAmount = this.addAvulsoAmount();
+
+    const obs$: Observable<unknown> =
+      this.addAvulsoType() === 'bill'
+        ? this.service.createBillEntry({ billId: id, year, month, plannedAmount })
+        : this.service.createIncomeEntry({ incomeId: id, year, month, plannedAmount });
+
+    obs$.subscribe({
+      next: () => {
+        this.addAvulsoSubmitting.set(false);
+        this.showAddAvulsoDialog.set(false);
+        this.load();
+      },
+      error: (err: HttpErrorResponse) => {
+        this.addAvulsoSubmitting.set(false);
+        this.addAvulsoError.set(
+          err.status === 409
+            ? 'Este avulso já foi lançado neste mês.'
+            : 'Falha ao adicionar o lançamento. Tente novamente.',
+        );
+      },
+    });
+  }
+
+  // --- Delete entry methods ---
+
+  requestDelete(id: string, type: 'bill' | 'income'): void {
+    this.deleteConfirmId.set(id);
+    this.deleteConfirmType.set(type);
+    this.deleteError.set(null);
+  }
+
+  cancelDelete(): void {
+    if (this.deleting()) return;
+    this.deleteConfirmId.set(null);
+  }
+
+  confirmDelete(): void {
+    const id = this.deleteConfirmId();
+    if (!id || this.deleting()) return;
+
+    this.deleting.set(true);
+    this.deleteError.set(null);
+
+    const obs$: Observable<unknown> =
+      this.deleteConfirmType() === 'bill'
+        ? this.service.deleteBillEntry(id)
+        : this.service.deleteIncomeEntry(id);
+
+    obs$.subscribe({
+      next: () => {
+        this.deleting.set(false);
+        this.deleteConfirmId.set(null);
+        this.load();
+      },
+      error: (err: HttpErrorResponse) => {
+        this.deleting.set(false);
+        this.deleteError.set(
+          err.status === 409
+            ? 'Este lançamento já está pago. Desfaça o pagamento antes de remover.'
+            : 'Falha ao remover o lançamento. Tente novamente.',
+        );
       },
     });
   }

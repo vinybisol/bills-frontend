@@ -55,8 +55,24 @@ export interface MonthEntries {
   totals: MonthTotals;
 }
 
+/** Input for creating a one-off bill entry. */
+export interface CreateBillEntryInput {
+  billId: string;
+  year: number;
+  month: number;
+  plannedAmount: number;
+}
+
+/** Input for creating a one-off income entry. */
+export interface CreateIncomeEntryInput {
+  incomeId: string;
+  year: number;
+  month: number;
+  plannedAmount: number;
+}
+
 /**
- * Fetches monthly entries (bills and incomes) for a given year/month.
+ * Fetches and mutates monthly entries (bills and incomes).
  * The Firebase ID token is attached by authInterceptor.
  */
 @Injectable({ providedIn: 'root' })
@@ -68,5 +84,25 @@ export class EntriesService {
     return this.http.get<MonthEntries>(this.baseUrl, {
       params: { year: year.toString(), month: month.toString() },
     });
+  }
+
+  /** Creates a one-off bill entry for the given month. Returns 409 if the entry already exists. */
+  createBillEntry(input: CreateBillEntryInput): Observable<BillEntry> {
+    return this.http.post<BillEntry>(`${this.baseUrl}/bill`, input);
+  }
+
+  /** Creates a one-off income entry for the given month. Returns 409 if the entry already exists. */
+  createIncomeEntry(input: CreateIncomeEntryInput): Observable<IncomeEntry> {
+    return this.http.post<IncomeEntry>(`${this.baseUrl}/income`, input);
+  }
+
+  /** Deletes an unpaid bill entry. Returns 409 if the entry is paid (immutable). */
+  deleteBillEntry(id: string): Observable<void> {
+    return this.http.delete<void>(`${this.baseUrl}/bill/${id}`);
+  }
+
+  /** Deletes an unreceived income entry. Returns 409 if the entry is received (immutable). */
+  deleteIncomeEntry(id: string): Observable<void> {
+    return this.http.delete<void>(`${this.baseUrl}/income/${id}`);
   }
 }
