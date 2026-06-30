@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { BillsService, type Bill } from './bills.service';
+import { BillsService, type Bill, type RecalculateResult } from './bills.service';
 
 describe('BillsService', () => {
   let service: BillsService;
@@ -111,5 +111,23 @@ describe('BillsService', () => {
     req.flush(null);
 
     expect(completed).toBe(true);
+  });
+
+  it('POST /bills/{id}/recalculate sends correct body and returns RecalculateResult', () => {
+    const mockResult: RecalculateResult = {
+      billId: 7,
+      updatedEntries: 6,
+      skippedPaid: 0,
+      newDefaultAmount: 175,
+    };
+    let result: RecalculateResult | undefined;
+
+    service.recalculate('7', 2026, 7, 175).subscribe((r) => (result = r));
+
+    const req = httpMock.expectOne((r) => r.url.endsWith('/bills/7/recalculate') && r.method === 'POST');
+    expect(req.request.body).toEqual({ fromYear: 2026, fromMonth: 7, newAmount: 175 });
+    req.flush(mockResult);
+
+    expect(result).toEqual(mockResult);
   });
 });

@@ -22,7 +22,7 @@ describe('MonthEntriesComponent', () => {
     patchIncomeEntry: ReturnType<typeof vi.fn>;
   };
   let projectionMock: { generateYear: ReturnType<typeof vi.fn> };
-  let billsMock: { list: ReturnType<typeof vi.fn> };
+  let billsMock: { list: ReturnType<typeof vi.fn>; recalculate: ReturnType<typeof vi.fn> };
   let receitasMock: { list: ReturnType<typeof vi.fn> };
 
   const mockEntries: MonthEntries = {
@@ -149,6 +149,7 @@ describe('MonthEntriesComponent', () => {
     };
     billsMock = {
       list: vi.fn(() => of(mockOneOffBills)),
+      recalculate: vi.fn(() => of({ billId: 1, updatedEntries: 6, skippedPaid: 0, newDefaultAmount: 175 })),
     };
     receitasMock = {
       list: vi.fn(() => of(mockOneOffIncomes)),
@@ -638,5 +639,99 @@ describe('MonthEntriesComponent', () => {
     component.confirmEdit();
 
     expect(component.editError()).toBe('Falha ao salvar as alterações. Tente novamente.');
+  });
+
+  // --- Recalculate (reajuste) ---
+
+  it('requestRecalculate sets recalcBillId, name, amount and defaults from/year to current month', () => {
+    const component = createComponent();
+
+    component.requestRecalculate('bill-42', 'Energia', 150);
+
+    expect(component.recalcBillId()).toBe('bill-42');
+    expect(component.recalcBillName()).toBe('Energia');
+    expect(component.recalcNewAmount()).toBe(150);
+    expect(component.recalcFromYear()).toBe(component.year());
+    expect(component.recalcFromMonth()).toBe(component.month());
+    expect(component.recalcResult()).toBeNull();
+    expect(component.recalcError()).toBeNull();
+  });
+
+  it('cancelRecalculate clears recalcBillId', () => {
+    const component = createComponent();
+    component.requestRecalculate('bill-42', 'Energia', 150);
+
+    component.cancelRecalculate();
+
+    expect(component.recalcBillId()).toBeNull();
+  });
+
+  it('confirmRecalculate calls recalculate with fromYear, fromMonth and newAmount', () => {
+    const component = createComponent();
+    component.requestRecalculate('bill-42', 'Energia', 175);
+
+    component.confirmRecalculate();
+
+    expect(billsMock.recalculate).toHaveBeenCalledWith(
+      'bill-42',
+      component.year(),
+      component.month(),
+      175,
+    );
+  });
+
+  it('confirmRecalculate on success sets recalcResult and reloads entries', () => {
+    vi.clearAllMocks();
+    serviceMock.getEntries = vi.fn(() => of(structuredClone(mockEntries)));
+    billsMock.recalculate = vi.fn(() => of({ billId: 42, updatedEntries: 6, skippedPaid: 1, newDefaultAmount: 175 }));
+    const component = createComponent();
+    component.requestRecalculate('bill-42', 'Energia', 175);
+
+    component.confirmRecalculate();
+
+    expect(component.recalcResult()?.updatedEntries).toBe(6);
+    expect(component.recalcResult()?.skippedPaid).toBe(1);
+    expect(component.recalculating()).toBe(false);
+    expect(serviceMock.getEntries).toHaveBeenCalled();
+  });
+
+  it('confirmRecalculate does not close dialog on success (shows result instead)', () => {
+    const component = createComponent();
+    component.requestRecalculate('bill-42', 'Energia', 175);
+
+    component.confirmRecalculate();
+
+    expect(component.recalcBillId()).toBe('bill-42');
+  });
+
+  it('confirmRecalculate shows 400 error message on bad request', () => {
+    billsMock.recalculate = vi.fn(() => throwError(() => ({ status: 400 })));
+    const component = createComponent();
+    component.requestRecalculate('bill-42', 'Energia', 175);
+
+    component.confirmRecalculate();
+
+    expect(component.recalcError()).toBe('Dados inválidos. Verifique o mês (1–12) e o valor (≥ 0).');
+    expect(component.recalculating()).toBe(false);
+  });
+
+  it('confirmRecalculate shows 404 error message when bill not found', () => {
+    billsMock.recalculate = vi.fn(() => throwError(() => ({ status: 404 })));
+    const component = createComponent();
+    component.requestRecalculate('bill-42', 'Energia', 175);
+
+    component.confirmRecalculate();
+
+    expect(component.recalcError()).toBe('Conta não encontrada.');
+  });
+
+  it('confirmRecalculate shows generic error on server failure', () => {
+    billsMock.recalculate = vi.fn(() => throwError(() => ({ status: 500 })));
+    const component = createComponent();
+    component.requestRecalculate('bill-42', 'Energia', 175);
+
+    component.confirmRecalculate();
+
+    expect(component.recalcError()).toBe('Falha ao aplicar o reajuste. Tente novamente.');
   });
 });

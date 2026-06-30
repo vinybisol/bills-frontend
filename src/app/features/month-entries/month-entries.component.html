@@ -95,6 +95,9 @@
               <button class="pay-entry-btn" (click)="requestPay(bill.id, 'bill', bill.plannedAmount)">
                 Marcar pago
               </button>
+              <button class="reajust-entry-btn" (click)="requestRecalculate(bill.billId, bill.name, bill.plannedAmount)" aria-label="Reajustar a partir deste mês">
+                Reajustar
+              </button>
               <button class="edit-entry-btn" (click)="requestEdit(bill.id, 'bill', bill.plannedAmount, bill.actualAmount)" aria-label="Editar valores">
                 Editar
               </button>
@@ -468,6 +471,61 @@
         <button class="dialog-confirm-btn dialog-green-btn" (click)="confirmEdit()" [disabled]="editing()">
           @if (editing()) { Salvando… } @else { Salvar }
         </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Recalculate (reajuste) dialog -->
+@if (recalcBillId()) {
+  <div class="dialog-overlay" (click)="cancelRecalculate()" role="presentation">
+    <div class="dialog-sheet" (click)="$event.stopPropagation()" role="dialog" aria-modal="true" aria-labelledby="recalc-title">
+      <h2 id="recalc-title" class="dialog-title">Reajustar a partir deste mês</h2>
+
+      <p class="dialog-body recalc-hint">
+        O novo valor será aplicado de
+        <strong>{{ recalcFromMonth() }}/{{ recalcFromYear() }}</strong>
+        até dezembro, exceto meses já pagos.
+      </p>
+
+      <div class="form-field">
+        <label class="form-label" for="recalc-amount">Novo valor (R$)</label>
+        <input id="recalc-amount" type="number" class="form-input" min="0" step="0.01"
+          [value]="recalcNewAmount()" (input)="handleRecalcAmountChange($event)" />
+      </div>
+
+      <div class="recalc-period">
+        <div class="form-field">
+          <label class="form-label" for="recalc-month">A partir do mês</label>
+          <input id="recalc-month" type="number" class="form-input" min="1" max="12"
+            [value]="recalcFromMonth()" (input)="handleRecalcFromMonthChange($event)" />
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="recalc-year">Ano</label>
+          <input id="recalc-year" type="number" class="form-input"
+            [value]="recalcFromYear()" (input)="handleRecalcFromYearChange($event)" />
+        </div>
+      </div>
+
+      @if (recalcResult()) {
+        <p class="dialog-success">
+          ✓ {{ recalcResult()!.updatedEntries }} {{ recalcResult()!.updatedEntries === 1 ? 'mês atualizado' : 'meses atualizados' }}@if (recalcResult()!.skippedPaid > 0) {, {{ recalcResult()!.skippedPaid }} pulados por já pagos}.
+        </p>
+      }
+
+      @if (recalcError()) {
+        <p class="dialog-error">{{ recalcError() }}</p>
+      }
+
+      <div class="dialog-actions">
+        <button class="dialog-cancel-btn" (click)="cancelRecalculate()" [disabled]="recalculating()">
+          @if (recalcResult()) { Fechar } @else { Cancelar }
+        </button>
+        @if (!recalcResult()) {
+          <button class="dialog-confirm-btn dialog-green-btn" (click)="confirmRecalculate()" [disabled]="recalculating()">
+            @if (recalculating()) { Aplicando… } @else { Aplicar reajuste }
+          </button>
+        }
       </div>
     </div>
   </div>
