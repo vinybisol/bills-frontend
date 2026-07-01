@@ -121,4 +121,10 @@ describe('YearDashboardComponent', () => {
     const el: HTMLElement = fixture.nativeElement;
     expect(el.querySelectorAll('.summary-value.negative').length).toBe(2);
   });
+
+  it('renders a link back to the monthly dashboard', () => {
+    const { fixture } = createComponent();
+    const link: HTMLAnchorElement | null = fixture.nativeElement.querySelector('a[routerLink="/dashboard"]');
+    expect(link).not.toBeNull();
+  });
 });

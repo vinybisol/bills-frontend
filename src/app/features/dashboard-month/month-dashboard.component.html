@@ -5,6 +5,10 @@
     <button class="nav-btn" (click)="nextMonth()" aria-label="Próximo mês">&#8250;</button>
   </header>
 
+  <nav class="view-toggle">
+    <a routerLink="/dashboard/year" class="toggle-link">Ver resumo do ano &#8250;</a>
+  </nav>
+
   @if (loading()) {
     <p class="muted">Carregando dashboard…</p>
   } @else if (error()) {

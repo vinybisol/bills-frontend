@@ -1,5 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { DashboardService, type DashboardMonth } from '../../core/api/dashboard.service';
 import { CategoryBarChartComponent } from './category-bar-chart.component';
 
@@ -11,7 +11,7 @@ const MONTH_NAMES = [
 /** Monthly dashboard: summary, per-category breakdown and a simple planned-vs-actual chart. */
 @Component({
   selector: 'app-month-dashboard',
-  imports: [CategoryBarChartComponent],
+  imports: [CategoryBarChartComponent, RouterLink],
   templateUrl: './month-dashboard.component.html',
   styleUrl: './month-dashboard.component.scss',
 })
