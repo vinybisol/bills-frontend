@@ -151,6 +151,13 @@
             </span>
           } @else {
             <span class="row-actions">
+              <a
+                class="ghost"
+                [routerLink]="['/settings/bills/history']"
+                [queryParams]="{ billId: bill.id }"
+              >
+                Histórico
+              </a>
               <button type="button" class="ghost" (click)="startEdit(bill)">Editar</button>
               <button type="button" class="ghost" (click)="askDeactivate(bill.id)">
                 Desativar

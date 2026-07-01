@@ -74,12 +74,19 @@ form {
   gap: 8px;
 }
 
-button {
+button,
+a.ghost {
   padding: 12px 16px;
   border-radius: var(--radius);
   font-size: 1rem;
   font-weight: 600;
   border: 1px solid transparent;
+}
+
+a.ghost {
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
 }
 
 button[type='submit'] {
@@ -155,6 +162,7 @@ button:disabled {
 }
 
 .row-actions button,
+.row-actions a.ghost,
 .confirm button {
   padding: 8px 12px;
   font-size: 0.875rem;

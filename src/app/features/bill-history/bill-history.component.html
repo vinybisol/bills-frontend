@@ -1,0 +1,121 @@
+<section class="screen">
+  <header>
+    <a class="back" routerLink="/settings/bills" aria-label="Voltar para contas">←</a>
+    <h1>Histórico da conta</h1>
+  </header>
+
+  <div class="filters">
+    <label class="field">
+      <span>Conta</span>
+      <select [value]="billId()" (change)="onBillChange($event)">
+        @for (bill of bills(); track bill.id) {
+          <option [value]="bill.id">{{ bill.name }}</option>
+        }
+      </select>
+    </label>
+
+    <div class="period-row">
+      <label class="field">
+        <span>De (mês)</span>
+        <input type="number" min="1" max="12" [value]="fromMonth()" (change)="onFromMonthChange($event)" />
+      </label>
+      <label class="field">
+        <span>De (ano)</span>
+        <input type="number" [value]="fromYear()" (change)="onFromYearChange($event)" />
+      </label>
+    </div>
+
+    <div class="period-row">
+      <label class="field">
+        <span>Até (mês)</span>
+        <input type="number" min="1" max="12" [value]="toMonth()" (change)="onToMonthChange($event)" />
+      </label>
+      <label class="field">
+        <span>Até (ano)</span>
+        <input type="number" [value]="toYear()" (change)="onToYearChange($event)" />
+      </label>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <p class="muted">Carregando histórico…</p>
+  } @else if (error()) {
+    <div class="error-state">
+      <p class="error" role="alert">{{ error() }}</p>
+      <button type="button" class="ghost" (click)="load()">Tentar novamente</button>
+    </div>
+  } @else if (bills().length === 0) {
+    <p class="muted">Nenhuma conta cadastrada ainda.</p>
+  } @else if (history()) {
+    <section class="card header-card">
+      <h2>{{ history()!.name }}</h2>
+      <p class="muted">
+        {{ history()!.category }} · {{ formatSplit(history()!.splitRatio) }}
+        @if (history()!.person) {
+          · {{ history()!.person }}
+        }
+      </p>
+    </section>
+
+    @if (isEmpty()) {
+      <p class="empty-msg">Nenhum lançamento encontrado para o período selecionado.</p>
+    } @else {
+      <section class="card totals-card">
+        <div class="summary-row">
+          <span class="summary-label">Média</span>
+          <span class="summary-value">R$ {{ formatAmount(summary()!.avgEffective) }}</span>
+        </div>
+        <div class="summary-row">
+          <span class="summary-label">Mínimo</span>
+          <span class="summary-value">R$ {{ formatAmount(summary()!.minEffective) }}</span>
+        </div>
+        <div class="summary-row">
+          <span class="summary-label">Máximo</span>
+          <span class="summary-value">R$ {{ formatAmount(summary()!.maxEffective) }}</span>
+        </div>
+        <div class="summary-row">
+          <span class="summary-label">Total pago (minha parte)</span>
+          <span class="summary-value">R$ {{ formatAmount(summary()!.totalPaidMyShare) }}</span>
+        </div>
+      </section>
+
+      <app-bill-history-chart [items]="items()" />
+
+      <section class="history-list">
+        @for (item of items(); track item.year + '-' + item.month) {
+          <div class="history-item">
+            <div class="history-main">
+              <span class="item-period">{{ monthNames[item.month - 1] }}/{{ item.year }}</span>
+              <span class="item-status" [class.paid]="item.paid">
+                {{ item.paid ? 'Pago' : 'Pendente' }}
+              </span>
+            </div>
+            <div class="history-meta">
+              <span class="item-amount">Previsto R$ {{ formatAmount(item.plannedAmount) }}</span>
+              <span class="item-amount">Real R$ {{ formatAmount(item.effective) }}</span>
+              @if (item.variation) {
+                <span
+                  class="item-variation"
+                  [class.variation-up]="variationDirection(item.variation) === 'up'"
+                  [class.variation-down]="variationDirection(item.variation) === 'down'"
+                >
+                  @if (variationDirection(item.variation) === 'up') {
+                    ↑
+                  } @else if (variationDirection(item.variation) === 'down') {
+                    ↓
+                  }
+                  R$ {{ formatAmount(item.variation.abs) }}
+                  @if (item.variation.pct !== null) {
+                    ({{ item.variation.pct }}%)
+                  }
+                </span>
+              } @else {
+                <span class="item-variation muted">—</span>
+              }
+            </div>
+          </div>
+        }
+      </section>
+    }
+  }
+</section>

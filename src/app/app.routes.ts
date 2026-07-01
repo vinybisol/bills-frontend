@@ -112,6 +112,14 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/bills/bills.component').then((m) => m.BillsComponent),
       },
+      {
+        path: 'settings/bills/history',
+        data: { title: 'Histórico da conta' },
+        loadComponent: () =>
+          import('./features/bill-history/bill-history.component').then(
+            (m) => m.BillHistoryComponent,
+          ),
+      },
     ],
   },
 
