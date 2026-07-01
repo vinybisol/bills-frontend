@@ -44,14 +44,14 @@ describe('CategoriesService', () => {
     expect(result).toEqual(created);
   });
 
-  it('PATCH /categories/:id updates the name', () => {
+  it('PUT /categories/:id updates the name', () => {
     const updated: Category = { id: '1', name: 'Mercado e Feira', active: true };
     let result: Category | undefined;
 
     service.update('1', { name: 'Mercado e Feira' }).subscribe((r) => (result = r));
 
     const req = httpMock.expectOne((r) => r.url.endsWith('/categories/1'));
-    expect(req.request.method).toBe('PATCH');
+    expect(req.request.method).toBe('PUT');
     expect(req.request.body).toEqual({ name: 'Mercado e Feira' });
     req.flush(updated);
 
