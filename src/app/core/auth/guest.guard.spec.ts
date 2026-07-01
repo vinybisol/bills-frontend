@@ -33,10 +33,10 @@ describe('guestGuard', () => {
     await expect(run()).resolves.toBe(true);
   });
 
-  it('redirects to /home when the user is already logged in', async () => {
+  it('redirects to /dashboard when the user is already logged in', async () => {
     const { router, urlTree } = setup(true);
     await expect(run()).resolves.toBe(urlTree);
-    expect(router.createUrlTree).toHaveBeenCalledWith(['/home']);
+    expect(router.createUrlTree).toHaveBeenCalledWith(['/dashboard']);
   });
 
   it('waits for auth readiness before deciding', async () => {

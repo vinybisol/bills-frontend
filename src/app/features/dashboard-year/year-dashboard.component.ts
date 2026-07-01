@@ -62,7 +62,7 @@ export class YearDashboardComponent {
 
   /** Navigates to the month dashboard for the clicked month, preserving the current year. */
   goToMonth(month: number): void {
-    this.router.navigate(['/dashboard/mes'], { queryParams: { year: this.year(), month } });
+    this.router.navigate(['/dashboard'], { queryParams: { year: this.year(), month } });
   }
 
   formatAmount(value: number): string {

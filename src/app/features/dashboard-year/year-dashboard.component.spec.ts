@@ -103,14 +103,14 @@ describe('YearDashboardComponent', () => {
     expect(serviceMock.getYear).toHaveBeenCalledTimes(2);
   });
 
-  it('goToMonth navigates to /dashboard/mes with year and month query params', () => {
+  it('goToMonth navigates to /dashboard with year and month query params', () => {
     const { component } = createComponent();
     const router = TestBed.inject(Router);
     const navigateSpy = vi.spyOn(router, 'navigate');
 
     component.goToMonth(5);
 
-    expect(navigateSpy).toHaveBeenCalledWith(['/dashboard/mes'], {
+    expect(navigateSpy).toHaveBeenCalledWith(['/dashboard'], {
       queryParams: { year: component.year(), month: 5 },
     });
   });
