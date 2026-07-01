@@ -46,6 +46,7 @@ describe('EntriesService', () => {
       billsEffective: 1500,
       myShare: 750,
       receivable: 750,
+      received: 0,
       incomesPlanned: 5000,
       incomesEffective: 5200,
       saldoPrevisto: 3500,
