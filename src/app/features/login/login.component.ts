@@ -35,7 +35,7 @@ export class LoginComponent {
 
     try {
       await this.auth.signIn(email, password);
-      await this.router.navigate(['/home']);
+      await this.router.navigate(['/dashboard']);
     } catch (err) {
       this.error.set(messageForAuthError(err));
     } finally {

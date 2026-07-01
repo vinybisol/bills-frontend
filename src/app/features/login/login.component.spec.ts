@@ -29,14 +29,14 @@ describe('LoginComponent', () => {
     expect(authMock.signIn).not.toHaveBeenCalled();
   });
 
-  it('signs in and navigates home on a valid submit', async () => {
+  it('signs in and navigates to the dashboard on a valid submit', async () => {
     const component = createComponent().componentInstance;
     component.form.setValue({ email: 'a@b.com', password: 'secret1' });
 
     await component.submit();
 
     expect(authMock.signIn).toHaveBeenCalledWith('a@b.com', 'secret1');
-    expect(navigateSpy).toHaveBeenCalledWith(['/home']);
+    expect(navigateSpy).toHaveBeenCalledWith(['/dashboard']);
     expect(component.error()).toBeNull();
   });
 

@@ -48,7 +48,7 @@ describe('RegisterComponent', () => {
     expect(authMock.register).not.toHaveBeenCalled();
   });
 
-  it('registers with the trimmed name and navigates home on a valid submit', async () => {
+  it('registers with the trimmed name and navigates to the dashboard on a valid submit', async () => {
     const component = createComponent().componentInstance;
     component.form.setValue({
       name: '  Ana  ',
@@ -60,7 +60,7 @@ describe('RegisterComponent', () => {
     await component.submit();
 
     expect(authMock.register).toHaveBeenCalledWith('Ana', 'a@b.com', 'secret1');
-    expect(navigateSpy).toHaveBeenCalledWith(['/home']);
+    expect(navigateSpy).toHaveBeenCalledWith(['/dashboard']);
     expect(component.error()).toBeNull();
   });
 

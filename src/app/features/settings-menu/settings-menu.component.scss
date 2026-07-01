@@ -1,0 +1,35 @@
+.settings-menu {
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: var(--space);
+}
+
+.menu {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.menu-item {
+  display: block;
+  padding: 14px var(--space);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  color: var(--color-text);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.logout {
+  display: block;
+  width: 100%;
+  margin-top: 24px;
+  padding: 14px var(--space);
+  border: 1px solid var(--color-danger);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-danger);
+  font-weight: 600;
+}

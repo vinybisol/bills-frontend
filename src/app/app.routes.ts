@@ -1,8 +1,11 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './core/auth/auth.guard';
 import { guestGuard } from './core/auth/guest.guard';
+import { AuthShellComponent } from './shell/auth-shell.component';
 
 export const routes: Routes = [
+  // Public area — no header, no tab bar. Guest-guarded so a signed-in user
+  // is redirected straight into the authenticated shell.
   {
     path: '',
     pathMatch: 'full',
@@ -29,74 +32,88 @@ export const routes: Routes = [
         (m) => m.ForgotPasswordComponent,
       ),
   },
+
+  // Authenticated area — AuthShellComponent wraps every screen below with the
+  // header (screen title + user name) and the bottom tab bar.
   {
-    path: 'home',
+    path: '',
+    component: AuthShellComponent,
     canActivate: [authGuard],
-    loadComponent: () => import('./features/home/home.component').then((m) => m.HomeComponent),
+    children: [
+      {
+        path: 'dashboard',
+        data: { title: 'Dashboard' },
+        loadComponent: () =>
+          import('./features/dashboard-month/month-dashboard.component').then(
+            (m) => m.MonthDashboardComponent,
+          ),
+      },
+      {
+        path: 'dashboard/year',
+        data: { title: 'Dashboard anual' },
+        loadComponent: () =>
+          import('./features/dashboard-year/year-dashboard.component').then(
+            (m) => m.YearDashboardComponent,
+          ),
+      },
+      {
+        path: 'entries',
+        data: { title: 'Lançamentos' },
+        loadComponent: () =>
+          import('./features/month-entries/month-entries.component').then(
+            (m) => m.MonthEntriesComponent,
+          ),
+      },
+      {
+        path: 'receivables',
+        data: { title: 'A receber' },
+        loadComponent: () =>
+          import('./features/receivables-month/receivables-month.component').then(
+            (m) => m.ReceivablesMonthComponent,
+          ),
+      },
+      {
+        path: 'receivables/history',
+        data: { title: 'Histórico de recebíveis' },
+        loadComponent: () =>
+          import('./features/receivables-history/receivables-history.component').then(
+            (m) => m.ReceivablesHistoryComponent,
+          ),
+      },
+      {
+        path: 'settings',
+        data: { title: 'Mais' },
+        loadComponent: () =>
+          import('./features/settings-menu/settings-menu.component').then(
+            (m) => m.SettingsMenuComponent,
+          ),
+      },
+      {
+        path: 'settings/categories',
+        data: { title: 'Categorias' },
+        loadComponent: () =>
+          import('./features/categories/categories.component').then((m) => m.CategoriesComponent),
+      },
+      {
+        path: 'settings/people',
+        data: { title: 'Pessoas' },
+        loadComponent: () =>
+          import('./features/people/people.component').then((m) => m.PeopleComponent),
+      },
+      {
+        path: 'settings/incomes',
+        data: { title: 'Receitas' },
+        loadComponent: () =>
+          import('./features/receitas/receitas.component').then((m) => m.ReceitasComponent),
+      },
+      {
+        path: 'settings/bills',
+        data: { title: 'Contas' },
+        loadComponent: () =>
+          import('./features/bills/bills.component').then((m) => m.BillsComponent),
+      },
+    ],
   },
-  {
-    path: 'categories',
-    canActivate: [authGuard],
-    loadComponent: () =>
-      import('./features/categories/categories.component').then((m) => m.CategoriesComponent),
-  },
-  {
-    path: 'people',
-    canActivate: [authGuard],
-    loadComponent: () =>
-      import('./features/people/people.component').then((m) => m.PeopleComponent),
-  },
-  {
-    path: 'receitas',
-    canActivate: [authGuard],
-    loadComponent: () =>
-      import('./features/receitas/receitas.component').then((m) => m.ReceitasComponent),
-  },
-  {
-    path: 'bills',
-    canActivate: [authGuard],
-    loadComponent: () =>
-      import('./features/bills/bills.component').then((m) => m.BillsComponent),
-  },
-  {
-    path: 'lancamentos',
-    canActivate: [authGuard],
-    loadComponent: () =>
-      import('./features/month-entries/month-entries.component').then(
-        (m) => m.MonthEntriesComponent,
-      ),
-  },
-  {
-    path: 'dashboard/mes',
-    canActivate: [authGuard],
-    loadComponent: () =>
-      import('./features/dashboard-month/month-dashboard.component').then(
-        (m) => m.MonthDashboardComponent,
-      ),
-  },
-  {
-    path: 'dashboard/ano',
-    canActivate: [authGuard],
-    loadComponent: () =>
-      import('./features/dashboard-year/year-dashboard.component').then(
-        (m) => m.YearDashboardComponent,
-      ),
-  },
-  {
-    path: 'a-receber',
-    canActivate: [authGuard],
-    loadComponent: () =>
-      import('./features/receivables-month/receivables-month.component').then(
-        (m) => m.ReceivablesMonthComponent,
-      ),
-  },
-  {
-    path: 'a-receber/historico',
-    canActivate: [authGuard],
-    loadComponent: () =>
-      import('./features/receivables-history/receivables-history.component').then(
-        (m) => m.ReceivablesHistoryComponent,
-      ),
-  },
+
   { path: '**', redirectTo: '' },
 ];

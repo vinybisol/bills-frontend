@@ -11,7 +11,7 @@ export interface HealthResponse {
 /**
  * Authenticated user profile returned by `GET /me`.
  * `name`/`email` are optional so the UI degrades gracefully if the backend
- * omits them; see HomeComponent for the display fallback.
+ * omits them; see AuthShellComponent for the display fallback.
  */
 export interface UserProfile {
   id: string;
