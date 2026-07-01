@@ -19,7 +19,7 @@ export interface ProjectionResult {
 @Injectable({ providedIn: 'root' })
 export class ProjectionService {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = `${environment.apiBaseUrl}/projection`;
+  private readonly baseUrl = `${environment.apiBaseUrl}/api/projection`;
 
   /** Generates bill and income entries for every month of the given year. */
   generateYear(year: number): Observable<ProjectionResult> {
