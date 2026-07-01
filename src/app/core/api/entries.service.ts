@@ -78,7 +78,7 @@ export interface CreateIncomeEntryInput {
 @Injectable({ providedIn: 'root' })
 export class EntriesService {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = `${environment.apiBaseUrl}/entries`;
+  private readonly baseUrl = `${environment.apiBaseUrl}/api/entries`;
 
   getEntries(year: number, month: number): Observable<MonthEntries> {
     return this.http.get<MonthEntries>(this.baseUrl, {
