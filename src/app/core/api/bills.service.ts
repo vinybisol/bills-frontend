@@ -42,6 +42,7 @@ export interface BillInput {
 export class BillsService {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = `${environment.apiBaseUrl}/bills`;
+  private readonly recalculateBaseUrl = `${environment.apiBaseUrl}/api/bills`;
 
   /** Lists active bills. */
   list(): Observable<Bill[]> {
@@ -65,7 +66,7 @@ export class BillsService {
 
   /** Propagates a new amount to all unpaid entries from a given month forward. */
   recalculate(billId: string, fromYear: number, fromMonth: number, newAmount: number): Observable<RecalculateResult> {
-    return this.http.post<RecalculateResult>(`${this.baseUrl}/${billId}/recalculate`, {
+    return this.http.post<RecalculateResult>(`${this.recalculateBaseUrl}/${billId}/recalculate`, {
       fromYear,
       fromMonth,
       newAmount,
