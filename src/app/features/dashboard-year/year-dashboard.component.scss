@@ -29,6 +29,17 @@
   font-weight: 600;
 }
 
+.view-toggle {
+  margin-bottom: 1.5rem;
+  text-align: center;
+}
+
+.toggle-link {
+  color: var(--color-primary);
+  font-size: 0.9rem;
+  text-decoration: none;
+}
+
 .muted {
   color: var(--color-muted);
 }

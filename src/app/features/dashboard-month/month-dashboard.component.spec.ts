@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRoute, convertToParamMap } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { MonthDashboardComponent } from './month-dashboard.component';
 import { DashboardService, type DashboardMonth } from '../../core/api/dashboard.service';
@@ -33,6 +33,7 @@ describe('MonthDashboardComponent', () => {
       imports: [MonthDashboardComponent],
       providers: [
         { provide: DashboardService, useValue: serviceMock },
+        provideRouter([]),
         {
           provide: ActivatedRoute,
           useValue: { snapshot: { queryParamMap: convertToParamMap(queryParams) } },
@@ -142,5 +143,11 @@ describe('MonthDashboardComponent', () => {
     component.nextMonth();
     expect(component.month()).toBe(1);
     expect(component.year()).toBe(2027);
+  });
+
+  it('renders a link to the yearly dashboard', () => {
+    const { fixture } = createComponent();
+    const link: HTMLAnchorElement | null = fixture.nativeElement.querySelector('a[routerLink="/dashboard/year"]');
+    expect(link).not.toBeNull();
   });
 });

@@ -1,12 +1,12 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { DashboardService, type DashboardYear } from '../../core/api/dashboard.service';
 import { YearMonthsChartComponent } from './year-months-chart.component';
 
 /** Yearly dashboard: 12-month chart, category distribution and year totals. */
 @Component({
   selector: 'app-year-dashboard',
-  imports: [YearMonthsChartComponent],
+  imports: [YearMonthsChartComponent, RouterLink],
   templateUrl: './year-dashboard.component.html',
   styleUrl: './year-dashboard.component.scss',
 })
