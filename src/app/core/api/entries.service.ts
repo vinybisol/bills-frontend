@@ -39,7 +39,10 @@ export interface MonthTotals {
   billsPlanned: number;
   billsEffective: number;
   myShare: number;
+  /** Split amount still pending receipt. `received + receivable` = total owed this month. */
   receivable: number;
+  /** Split amount already marked as received. */
+  received: number;
   incomesPlanned: number;
   incomesEffective: number;
   saldoPrevisto: number;

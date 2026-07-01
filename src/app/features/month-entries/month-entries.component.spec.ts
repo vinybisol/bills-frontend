@@ -81,6 +81,7 @@ describe('MonthEntriesComponent', () => {
       billsEffective: 100,
       myShare: 850,
       receivable: 750,
+      received: 250,
       incomesPlanned: 5000,
       incomesEffective: 5200,
       saldoPrevisto: 3400,
@@ -128,6 +129,22 @@ describe('MonthEntriesComponent', () => {
     const fixture = TestBed.createComponent(MonthEntriesComponent);
     fixture.detectChanges();
     return fixture.componentInstance;
+  }
+
+  function createFixture() {
+    TestBed.configureTestingModule({
+      imports: [MonthEntriesComponent],
+      providers: [
+        { provide: EntriesService, useValue: serviceMock },
+        { provide: ProjectionService, useValue: projectionMock },
+        { provide: BillsService, useValue: billsMock },
+        { provide: ReceitasService, useValue: receitasMock },
+        provideRouter([]),
+      ],
+    });
+    const fixture = TestBed.createComponent(MonthEntriesComponent);
+    fixture.detectChanges();
+    return fixture;
   }
 
   beforeEach(() => {
@@ -250,6 +267,15 @@ describe('MonthEntriesComponent', () => {
     serviceMock.getEntries = vi.fn(() => of(structuredClone(negativeEntries)));
     const component = createComponent();
     expect(component.isSaldoPrevistoNegative()).toBe(true);
+  });
+
+  it('renders "A receber" (pending) and "Recebido" in the month summary', () => {
+    const fixture = createFixture();
+    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    expect(text).toContain('A receber');
+    expect(text).toContain('R$ 750,00');
+    expect(text).toContain('Recebido');
+    expect(text).toContain('R$ 250,00');
   });
 
   it('load() resets error and reloads entries', () => {
