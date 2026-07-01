@@ -1,0 +1,21 @@
+<div class="chart" role="img" aria-label="Gráfico de previsto versus real por categoria">
+  @if (bars().length === 0) {
+    <p class="muted">Sem categorias para exibir.</p>
+  } @else {
+    <div class="bars">
+      @for (bar of bars(); track bar.label) {
+        <div class="bar-group">
+          <div class="bar-pair">
+            <div class="bar bar-planned" [style.height.%]="bar.plannedHeight" [attr.title]="'Previsto: R$ ' + bar.planned"></div>
+            <div class="bar bar-actual" [style.height.%]="bar.actualHeight" [attr.title]="'Real: R$ ' + bar.actual"></div>
+          </div>
+          <span class="bar-label">{{ bar.label }}</span>
+        </div>
+      }
+    </div>
+    <div class="legend">
+      <span class="legend-item"><span class="legend-swatch legend-planned"></span> Previsto</span>
+      <span class="legend-item"><span class="legend-swatch legend-actual"></span> Real</span>
+    </div>
+  }
+</div>

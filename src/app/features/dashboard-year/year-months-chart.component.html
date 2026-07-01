@@ -1,0 +1,26 @@
+<div class="chart" role="img" aria-label="Gráfico de despesas previstas versus reais por mês">
+  @if (bars().length === 0) {
+    <p class="muted">Sem meses para exibir.</p>
+  } @else {
+    <div class="bars">
+      @for (bar of bars(); track bar.month) {
+        <button
+          type="button"
+          class="bar-group"
+          (click)="select(bar.month)"
+          [attr.aria-label]="bar.label + ': previsto R$ ' + bar.planned + ', real R$ ' + bar.actual"
+        >
+          <div class="bar-pair">
+            <div class="bar bar-planned" [style.height.%]="bar.plannedHeight"></div>
+            <div class="bar bar-actual" [style.height.%]="bar.actualHeight"></div>
+          </div>
+          <span class="bar-label">{{ bar.label }}</span>
+        </button>
+      }
+    </div>
+    <div class="legend">
+      <span class="legend-item"><span class="legend-swatch legend-planned"></span> Previsto</span>
+      <span class="legend-item"><span class="legend-swatch legend-actual"></span> Real</span>
+    </div>
+  }
+</div>

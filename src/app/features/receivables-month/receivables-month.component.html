@@ -1,0 +1,122 @@
+<div class="page">
+  <header class="month-nav">
+    <button class="nav-btn" (click)="prevMonth()" aria-label="Mês anterior">&#8249;</button>
+    <span class="period-label">{{ periodLabel() }}</span>
+    <button class="nav-btn" (click)="nextMonth()" aria-label="Próximo mês">&#8250;</button>
+  </header>
+
+  @if (loading()) {
+    <p class="muted">Carregando recebíveis…</p>
+  } @else if (error()) {
+    <div class="error-state">
+      <p class="error" role="alert">{{ error() }}</p>
+      <button class="retry-btn" (click)="load()">Tentar novamente</button>
+    </div>
+  } @else if (isEmpty()) {
+    <div class="empty-state">
+      <p class="empty-msg">Ninguém deve nada neste mês.</p>
+    </div>
+  } @else {
+    <section class="card total-geral">
+      <span class="summary-label">Total pendente geral</span>
+      <span class="summary-value">R$ {{ formatAmount(totalPendenteGeral()) }}</span>
+    </section>
+
+    @if (batchFeedback()) {
+      <p class="feedback" role="status">{{ batchFeedback() }}</p>
+    }
+
+    @for (person of byPerson(); track person.personId) {
+      <section class="person-card">
+        <div class="person-header">
+          <span class="person-name">{{ person.name }}</span>
+          <a class="history-link" [routerLink]="['/a-receber/historico']" [queryParams]="{ personId: person.personId }">
+            Ver histórico
+          </a>
+        </div>
+
+        <div class="person-totals">
+          <span class="pendente-value">Pendente: R$ {{ formatAmount(person.pendente) }}</span>
+          <span class="support-value">Devido: R$ {{ formatAmount(person.totalDevido) }}</span>
+          <span class="support-value">Já recebido: R$ {{ formatAmount(person.jaRecebido) }}</span>
+        </div>
+
+        @if (toggleError() && selectionModePersonId() !== person.personId) {
+          <p class="error" role="alert">{{ toggleError() }}</p>
+        }
+
+        @if (selectionModePersonId() === person.personId) {
+          <!-- Batch selection mode -->
+          <div class="selection-bar">
+            <span>Selecionado: R$ {{ formatAmount(selectedTotal()) }}</span>
+            <button class="link-btn" (click)="exitSelectionMode()">Cancelar seleção</button>
+          </div>
+
+          @for (item of person.items; track item.entryId) {
+            <div class="item-row">
+              @if (!item.received) {
+                <input
+                  type="checkbox"
+                  [attr.aria-label]="'Selecionar ' + item.bill"
+                  [checked]="selectedEntryIds().has(item.entryId)"
+                  (change)="toggleSelected(item.entryId)"
+                />
+              }
+              <span class="item-name">{{ item.bill }}</span>
+              <span class="item-amount">R$ {{ formatAmount(item.receivable) }}</span>
+              <span class="item-status" [class.received]="item.received">
+                {{ item.received ? 'Recebido' : 'Pendente' }}
+              </span>
+            </div>
+          }
+
+          @if (batchError()) {
+            <p class="error" role="alert">{{ batchError() }}</p>
+          }
+
+          @if (!batchConfirming()) {
+            <button
+              class="mark-batch-btn"
+              [disabled]="selectedEntryIds().size === 0"
+              (click)="requestBatchConfirm()"
+            >
+              Marcar selecionadas como recebidas
+            </button>
+          } @else {
+            <div class="confirm-bar">
+              <p>Confirmar recebimento de {{ selectedEntryIds().size }} conta(s), totalizando R$ {{ formatAmount(selectedTotal()) }}?</p>
+              <div class="confirm-actions">
+                <button class="dialog-cancel-btn" (click)="cancelBatchConfirm()" [disabled]="batchSubmitting()">
+                  Cancelar
+                </button>
+                <button class="dialog-confirm-btn" (click)="confirmBatchMark()" [disabled]="batchSubmitting()">
+                  @if (batchSubmitting()) { Marcando… } @else { Confirmar }
+                </button>
+              </div>
+            </div>
+          }
+        } @else {
+          <!-- Regular per-item toggle mode -->
+          @for (item of person.items; track item.entryId) {
+            <div class="item-row">
+              <span class="item-name">{{ item.bill }}</span>
+              <span class="item-amount">R$ {{ formatAmount(item.receivable) }}</span>
+              <button
+                class="toggle-btn"
+                [class.received]="item.received"
+                [disabled]="togglingEntryId() === item.entryId"
+                (click)="toggleReceived(item.entryId, item.received)"
+              >
+                {{ item.received ? 'Recebido' : 'Marcar recebido' }}
+              </button>
+            </div>
+          }
+
+          <button class="selection-mode-btn" (click)="enterSelectionMode(person.personId)">
+            Selecionar em lote
+          </button>
+        }
+      </section>
+    }
+  }
+</div>

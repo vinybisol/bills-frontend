@@ -66,5 +66,37 @@ export const routes: Routes = [
         (m) => m.MonthEntriesComponent,
       ),
   },
+  {
+    path: 'dashboard/mes',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/dashboard-month/month-dashboard.component').then(
+        (m) => m.MonthDashboardComponent,
+      ),
+  },
+  {
+    path: 'dashboard/ano',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/dashboard-year/year-dashboard.component').then(
+        (m) => m.YearDashboardComponent,
+      ),
+  },
+  {
+    path: 'a-receber',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/receivables-month/receivables-month.component').then(
+        (m) => m.ReceivablesMonthComponent,
+      ),
+  },
+  {
+    path: 'a-receber/historico',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/receivables-history/receivables-history.component').then(
+        (m) => m.ReceivablesHistoryComponent,
+      ),
+  },
   { path: '**', redirectTo: '' },
 ];

@@ -1,0 +1,69 @@
+<div class="page">
+  <header class="year-nav">
+    <button class="nav-btn" (click)="prevYear()" aria-label="Ano anterior">&#8249;</button>
+    <span class="period-label">{{ year() }}</span>
+    <button class="nav-btn" (click)="nextYear()" aria-label="Próximo ano">&#8250;</button>
+  </header>
+
+  @if (loading()) {
+    <p class="muted">Carregando dashboard…</p>
+  } @else if (error()) {
+    <div class="error-state">
+      <p class="error" role="alert">{{ error() }}</p>
+      <button class="retry-btn" (click)="load()">Tentar novamente</button>
+    </div>
+  } @else if (isEmpty()) {
+    <div class="empty-state">
+      <p class="empty-msg">Nenhuma movimentação registrada em {{ year() }}.</p>
+      <p class="empty-hint">Gere os lançamentos do ano em "Contas" para começar.</p>
+    </div>
+  } @else if (totals()) {
+    <section class="card summary-balance">
+      <div class="summary-row">
+        <span class="summary-label">Saldo previsto (ano)</span>
+        <span class="summary-value" [class.negative]="isSaldoPrevistoNegative()">
+          R$ {{ formatAmount(totals()!.saldoPrevisto) }}
+        </span>
+      </div>
+      <div class="summary-row">
+        <span class="summary-label">Saldo real (ano)</span>
+        <span class="summary-value" [class.negative]="isSaldoRealNegative()">
+          R$ {{ formatAmount(totals()!.saldoReal) }}
+        </span>
+      </div>
+      <div class="summary-row">
+        <span class="summary-label">Despesas (previsto / real)</span>
+        <span class="summary-value">
+          R$ {{ formatAmount(totals()!.plannedExpense) }} / R$ {{ formatAmount(totals()!.actualExpense) }}
+        </span>
+      </div>
+      <div class="summary-row">
+        <span class="summary-label">Receitas (previsto / real)</span>
+        <span class="summary-value">
+          R$ {{ formatAmount(totals()!.plannedIncome) }} / R$ {{ formatAmount(totals()!.actualIncome) }}
+        </span>
+      </div>
+    </section>
+
+    <section class="chart-section">
+      <h2 class="section-title">Meses do ano</h2>
+      <app-year-months-chart [months]="months()" (monthSelected)="goToMonth($event)" />
+    </section>
+
+    <section class="category-section">
+      <h2 class="section-title">Por categoria (minha parte)</h2>
+      @if (byCategory().length === 0) {
+        <p class="no-items">Sem categorias em {{ year() }}.</p>
+      }
+      @for (cat of byCategory(); track cat.categoryId) {
+        <div class="category-card">
+          <span class="category-name">{{ cat.category }}</span>
+          <div class="category-amounts">
+            <span class="amount-planned">Previsto: R$ {{ formatAmount(cat.plannedMyShare) }}</span>
+            <span class="amount-actual">Real: R$ {{ formatAmount(cat.actualMyShare) }}</span>
+          </div>
+        </div>
+      }
+    </section>
+  }
+</div>

@@ -1,0 +1,94 @@
+<div class="page">
+  <header class="month-nav">
+    <button class="nav-btn" (click)="prevMonth()" aria-label="Mês anterior">&#8249;</button>
+    <span class="period-label">{{ periodLabel() }}</span>
+    <button class="nav-btn" (click)="nextMonth()" aria-label="Próximo mês">&#8250;</button>
+  </header>
+
+  @if (loading()) {
+    <p class="muted">Carregando dashboard…</p>
+  } @else if (error()) {
+    <div class="error-state">
+      <p class="error" role="alert">{{ error() }}</p>
+      <button class="retry-btn" (click)="load()">Tentar novamente</button>
+    </div>
+  } @else if (isEmpty()) {
+    <div class="empty-state">
+      <p class="empty-msg">Nenhuma conta ou receita neste mês.</p>
+      <p class="empty-hint">Gere os lançamentos do ano em "Contas" para começar.</p>
+    </div>
+  } @else if (summary()) {
+    <section class="summary-section">
+      <div class="card summary-balance">
+        <div class="summary-row">
+          <span class="summary-label">Saldo previsto</span>
+          <span class="summary-value" [class.negative]="isSaldoPrevistoNegative()">
+            R$ {{ formatAmount(summary()!.saldoPrevisto) }}
+          </span>
+        </div>
+        <div class="summary-row">
+          <span class="summary-label">Saldo real</span>
+          <span class="summary-value" [class.negative]="isSaldoRealNegative()">
+            R$ {{ formatAmount(summary()!.saldoReal) }}
+          </span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="summary-row">
+          <span class="summary-label">Despesas previstas</span>
+          <span class="summary-value">R$ {{ formatAmount(summary()!.plannedExpense) }}</span>
+        </div>
+        <div class="summary-row">
+          <span class="summary-label">Despesas reais</span>
+          <span class="summary-value">R$ {{ formatAmount(summary()!.actualExpense) }}</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="summary-row">
+          <span class="summary-label">Receitas previstas</span>
+          <span class="summary-value">R$ {{ formatAmount(summary()!.plannedIncome) }}</span>
+        </div>
+        <div class="summary-row">
+          <span class="summary-label">Receitas reais</span>
+          <span class="summary-value">R$ {{ formatAmount(summary()!.actualIncome) }}</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <span class="summary-label">Contas pagas</span>
+        <span class="summary-value">{{ summary()!.billsPaid }} de {{ summary()!.billsTotal }}</span>
+      </div>
+
+      <div class="card">
+        <span class="summary-label">Receitas recebidas</span>
+        <span class="summary-value">{{ summary()!.incomesReceived }} de {{ summary()!.incomesTotal }}</span>
+      </div>
+    </section>
+
+    <section class="chart-section">
+      <h2 class="section-title">Previsto x Real por categoria</h2>
+      <app-category-bar-chart [categories]="byCategory()" />
+    </section>
+
+    <section class="category-section">
+      <h2 class="section-title">Por categoria</h2>
+      @if (byCategory().length === 0) {
+        <p class="no-items">Sem categorias neste mês.</p>
+      }
+      @for (cat of byCategory(); track cat.categoryId) {
+        <div class="category-card">
+          <span class="category-name">{{ cat.category }}</span>
+          <div class="category-amounts">
+            <span class="amount-planned">Previsto: R$ {{ formatAmount(cat.plannedMyShare) }}</span>
+            <span class="amount-actual">Real: R$ {{ formatAmount(cat.actualMyShare) }}</span>
+            <span class="amount-diff" [class.overspend]="cat.diff > 0">
+              Diferença: R$ {{ formatAmount(cat.diff) }}
+            </span>
+          </div>
+        </div>
+      }
+    </section>
+  }
+</div>

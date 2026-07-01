@@ -1,0 +1,86 @@
+.chart {
+  width: 100%;
+}
+
+.bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  height: 140px;
+  overflow-x: auto;
+  padding: 8px 4px 0;
+}
+
+.bar-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1 0 auto;
+  width: 32px;
+  height: 100%;
+  background: none;
+  border: none;
+  padding: 0;
+  color: inherit;
+}
+
+.bar-pair {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 100%;
+  width: 100%;
+}
+
+.bar {
+  flex: 1;
+  min-height: 2px;
+  border-radius: 2px 2px 0 0;
+}
+
+.bar-planned {
+  background: var(--color-border);
+}
+
+.bar-actual {
+  background: var(--color-primary);
+}
+
+.bar-label {
+  margin-top: 6px;
+  font-size: 0.65rem;
+  color: var(--color-muted);
+}
+
+.legend {
+  display: flex;
+  gap: 16px;
+  margin-top: 8px;
+  font-size: 0.8rem;
+  color: var(--color-muted);
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend-swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+
+.legend-planned {
+  background: var(--color-border);
+}
+
+.legend-actual {
+  background: var(--color-primary);
+}
+
+.muted {
+  color: var(--color-muted);
+}

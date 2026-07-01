@@ -1,0 +1,91 @@
+<div class="page">
+  <h1 class="page-title">Histórico de recebíveis</h1>
+
+  <div class="filters">
+    <div class="form-field">
+      <label class="form-label" for="person-select">Pessoa</label>
+      <select id="person-select" class="form-select" [value]="personId()" (change)="onPersonChange($event)">
+        @for (person of people(); track person.id) {
+          <option [value]="person.id">{{ person.name }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="period-row">
+      <div class="form-field">
+        <label class="form-label" for="from-month">De (mês)</label>
+        <input id="from-month" type="number" class="form-input" min="1" max="12" [value]="fromMonth()" (change)="onFromMonthChange($event)" />
+      </div>
+      <div class="form-field">
+        <label class="form-label" for="from-year">De (ano)</label>
+        <input id="from-year" type="number" class="form-input" [value]="fromYear()" (change)="onFromYearChange($event)" />
+      </div>
+    </div>
+
+    <div class="period-row">
+      <div class="form-field">
+        <label class="form-label" for="to-month">Até (mês)</label>
+        <input id="to-month" type="number" class="form-input" min="1" max="12" [value]="toMonth()" (change)="onToMonthChange($event)" />
+      </div>
+      <div class="form-field">
+        <label class="form-label" for="to-year">Até (ano)</label>
+        <input id="to-year" type="number" class="form-input" [value]="toYear()" (change)="onToYearChange($event)" />
+      </div>
+    </div>
+
+    <div class="form-field">
+      <label class="form-label" for="status-select">Status</label>
+      <select id="status-select" class="form-select" [value]="status()" (change)="onStatusChange($event)">
+        <option value="all">Todos</option>
+        <option value="received">Recebidos</option>
+        <option value="pending">Pendentes</option>
+      </select>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <p class="muted">Carregando histórico…</p>
+  } @else if (error()) {
+    <div class="error-state">
+      <p class="error" role="alert">{{ error() }}</p>
+      <button class="retry-btn" (click)="load()">Tentar novamente</button>
+    </div>
+  } @else if (isEmpty()) {
+    <p class="empty-msg">Nenhum item encontrado para o período e filtros selecionados.</p>
+  } @else if (totals()) {
+    <section class="card totals-card">
+      <div class="summary-row">
+        <span class="summary-label">Total devido</span>
+        <span class="summary-value">R$ {{ formatAmount(totals()!.totalDevido) }}</span>
+      </div>
+      <div class="summary-row">
+        <span class="summary-label">Total recebido</span>
+        <span class="summary-value">R$ {{ formatAmount(totals()!.totalRecebido) }}</span>
+      </div>
+      <div class="summary-row">
+        <span class="summary-label">Total pendente</span>
+        <span class="summary-value">R$ {{ formatAmount(totals()!.totalPendente) }}</span>
+      </div>
+    </section>
+
+    <section class="history-list">
+      @for (item of items(); track item.entryId) {
+        <div class="history-item">
+          <div class="history-main">
+            <span class="item-name">{{ item.bill }}</span>
+            <span class="item-period">{{ monthNames[item.month - 1] }}/{{ item.year }}</span>
+          </div>
+          <div class="history-meta">
+            <span class="item-amount">R$ {{ formatAmount(item.receivable) }}</span>
+            <span class="item-status" [class.received]="item.received">
+              {{ item.received ? 'Recebido' : 'Pendente' }}
+            </span>
+            @if (item.receivedDate) {
+              <span class="item-date">em {{ item.receivedDate }}</span>
+            }
+          </div>
+        </div>
+      }
+    </section>
+  }
+</div>
