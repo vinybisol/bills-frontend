@@ -90,7 +90,7 @@ describe('CategoriesComponent', () => {
     expect(component.saving()).toBe(false);
   });
 
-  it('edits an existing category via PATCH and replaces it in place', () => {
+  it('edits an existing category and replaces it in place', () => {
     const updated: Category = { id: '1', name: 'Mercado e Feira', active: true };
     serviceMock.update = vi.fn(() => of(updated));
     const component = createComponent();

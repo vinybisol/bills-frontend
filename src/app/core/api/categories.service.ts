@@ -22,7 +22,7 @@ export interface CategoryInput {
  * Contract:
  * - `GET    /categories`      → only active categories
  * - `POST   /categories`      → created category
- * - `PATCH  /categories/:id`  → updated category
+ * - `PUT    /categories/:id`  → updated category
  * - `DELETE /categories/:id`  → soft delete (server flips `active` to false)
  */
 @Injectable({ providedIn: 'root' })
@@ -42,7 +42,7 @@ export class CategoriesService {
 
   /** Updates an existing category. */
   update(id: string, input: CategoryInput): Observable<Category> {
-    return this.http.patch<Category>(`${this.baseUrl}/${id}`, input);
+    return this.http.put<Category>(`${this.baseUrl}/${id}`, input);
   }
 
   /** Soft-deletes (deactivates) a category. */
