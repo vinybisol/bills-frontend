@@ -44,7 +44,10 @@ export interface MonthTotals {
   /** Split amount already marked as received. */
   received: number;
   incomesPlanned: number;
+  /** Sum of all income entries' effective amount, including unreceived ones (falls back to planned). */
   incomesEffective: number;
+  /** Sum of effective amount for income entries actually marked as received. Use this for "Receitas recebidas". */
+  incomesReceived: number;
   /** @deprecated Alias of `saldoPrevistoOtimista`. */
   saldoPrevisto: number;
   /** @deprecated Alias of `saldoRealizado`. */
