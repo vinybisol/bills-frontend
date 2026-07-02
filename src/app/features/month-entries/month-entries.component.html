@@ -209,12 +209,16 @@
           </div>
           <div class="summary-row summary-balance">
             <span class="summary-label">Saldo previsto (se ninguém pagar)</span>
-            <span class="summary-value" [class.alert]="isSaldoPiorCasoNegative()">
+            <span
+              class="summary-value"
+              [style.color]="isSaldoPiorCasoNegative() ? '#b45309' : null"
+              [style.font-weight]="isSaldoPiorCasoNegative() ? 700 : null"
+            >
               R$ {{ formatAmount(totals()!.saldoPrevistoPiorCaso) }}
             </span>
           </div>
-          <div class="summary-row summary-gap" title="Diferença entre o saldo otimista e o pior caso">
-            <span class="summary-label">R$ {{ formatAmount(totals()!.receivablePending) }} a receber pendente</span>
+          <div class="summary-row" title="Diferença entre o saldo otimista e o pior caso">
+            <span class="entry-category">R$ {{ formatAmount(totals()!.receivablePending) }} a receber pendente</span>
           </div>
           <div class="summary-row summary-balance">
             <span class="summary-label">Saldo realizado (caixa até agora)</span>

@@ -359,12 +359,6 @@
     font-weight: 700;
   }
 
-  /* Soft alert tone: the worst-case balance is expected to dip negative mid-month
-     as pending receivables accrue — this is not an error, just a risk to watch. */
-  &.alert {
-    color: #b45309;
-    font-weight: 700;
-  }
 }
 
 .summary-divider {
@@ -381,14 +375,6 @@
   }
 }
 
-.summary-gap {
-  font-size: 0.8rem;
-
-  .summary-label {
-    color: #888;
-    font-style: italic;
-  }
-}
 
 /* Generate year dialog — mobile bottom sheet */
 .dialog-overlay {
