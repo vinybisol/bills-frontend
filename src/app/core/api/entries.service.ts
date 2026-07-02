@@ -45,8 +45,22 @@ export interface MonthTotals {
   received: number;
   incomesPlanned: number;
   incomesEffective: number;
+  /** @deprecated Alias of `saldoPrevistoOtimista`. */
   saldoPrevisto: number;
+  /** @deprecated Alias of `saldoRealizado`. */
   saldoReal: number;
+  /** Split amount still pending receipt. Same value as `receivable`. */
+  receivablePending: number;
+  /** Split amount already received. Same value as `received`. */
+  receivableReceived: number;
+  /** Full (not split) effective amount of bills already paid. */
+  paidFull: number;
+  /** Planned balance assuming everyone pays what they owe: incomesPlanned − myShare. */
+  saldoPrevistoOtimista: number;
+  /** Planned balance assuming nobody pays the pending receivable: saldoPrevistoOtimista − receivablePending. */
+  saldoPrevistoPiorCaso: number;
+  /** Cash balance: what actually came in minus what actually went out (full value). */
+  saldoRealizado: number;
 }
 
 /** Full monthly entries response. */

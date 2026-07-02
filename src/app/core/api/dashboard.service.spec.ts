@@ -21,6 +21,12 @@ describe('DashboardService', () => {
       billsTotal: 5,
       incomesReceived: 1,
       incomesTotal: 1,
+      receivablePending: 300,
+      receivableReceived: 100,
+      paidFull: 800,
+      saldoPrevistoOtimista: 4000,
+      saldoPrevistoPiorCaso: 3700,
+      saldoRealizado: 4500,
     },
     byCategory: [
       { categoryId: '1', category: 'Moradia', plannedMyShare: 500, actualMyShare: 480, diff: -20 },

@@ -25,15 +25,24 @@
     <section class="summary-section">
       <div class="card summary-balance">
         <div class="summary-row">
-          <span class="summary-label">Saldo previsto</span>
-          <span class="summary-value" [class.negative]="isSaldoPrevistoNegative()">
-            R$ {{ formatAmount(summary()!.saldoPrevisto) }}
+          <span class="summary-label">Saldo previsto (se todos pagarem)</span>
+          <span class="summary-value" [class.negative]="isSaldoOtimistaNegative()">
+            R$ {{ formatAmount(summary()!.saldoPrevistoOtimista) }}
           </span>
         </div>
         <div class="summary-row">
-          <span class="summary-label">Saldo real</span>
-          <span class="summary-value" [class.negative]="isSaldoRealNegative()">
-            R$ {{ formatAmount(summary()!.saldoReal) }}
+          <span class="summary-label">Saldo previsto (se ninguém pagar)</span>
+          <span class="summary-value" [class.alert]="isSaldoPiorCasoNegative()">
+            R$ {{ formatAmount(summary()!.saldoPrevistoPiorCaso) }}
+          </span>
+        </div>
+        <div class="summary-row summary-gap" title="Diferença entre o saldo otimista e o pior caso">
+          <span class="summary-label">R$ {{ formatAmount(summary()!.receivablePending) }} a receber pendente</span>
+        </div>
+        <div class="summary-row">
+          <span class="summary-label">Saldo realizado (caixa até agora)</span>
+          <span class="summary-value" [class.negative]="isSaldoRealizadoNegative()">
+            R$ {{ formatAmount(summary()!.saldoRealizado) }}
           </span>
         </div>
       </div>

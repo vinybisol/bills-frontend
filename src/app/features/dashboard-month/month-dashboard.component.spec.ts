@@ -21,6 +21,12 @@ describe('MonthDashboardComponent', () => {
       billsTotal: 5,
       incomesReceived: 1,
       incomesTotal: 1,
+      receivablePending: 300,
+      receivableReceived: 100,
+      paidFull: 800,
+      saldoPrevistoOtimista: 4000,
+      saldoPrevistoPiorCaso: 3700,
+      saldoRealizado: 4500,
     },
     byCategory: [
       { categoryId: '1', category: 'Moradia', plannedMyShare: 500, actualMyShare: 480, diff: -20 },
@@ -95,11 +101,16 @@ describe('MonthDashboardComponent', () => {
     expect(component.isEmpty()).toBe(true);
   });
 
-  it('renders negative saldo with the negative CSS class', () => {
+  it('renders negative otimista/realizado saldos with the negative CSS class', () => {
     serviceMock.getMonth = vi.fn(() =>
       of({
         ...mockDashboard,
-        summary: { ...mockDashboard.summary, saldoPrevisto: -100, saldoReal: -50 },
+        summary: {
+          ...mockDashboard.summary,
+          saldoPrevistoOtimista: -100,
+          saldoPrevistoPiorCaso: -400,
+          saldoRealizado: -50,
+        },
       }),
     );
     const { fixture } = createComponent();
@@ -107,6 +118,45 @@ describe('MonthDashboardComponent', () => {
     const el: HTMLElement = fixture.nativeElement;
     const negatives = el.querySelectorAll('.summary-value.negative');
     expect(negatives.length).toBe(2);
+  });
+
+  it('marks the worst-case saldo with the alert tone, not the error tone, when negative', () => {
+    serviceMock.getMonth = vi.fn(() =>
+      of({
+        ...mockDashboard,
+        summary: {
+          ...mockDashboard.summary,
+          saldoPrevistoOtimista: -100,
+          saldoPrevistoPiorCaso: -400,
+          saldoRealizado: -50,
+        },
+      }),
+    );
+    const { fixture } = createComponent();
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    const alerts = el.querySelectorAll('.summary-value.alert');
+    expect(alerts.length).toBe(1);
+    expect(el.querySelectorAll('.summary-value.alert.negative').length).toBe(0);
+  });
+
+  it('renders the three balances in the dashboard summary', () => {
+    const { fixture } = createComponent();
+    fixture.detectChanges();
+    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    expect(text).toContain('Saldo previsto (se todos pagarem)');
+    expect(text).toContain('R$ 4.000,00');
+    expect(text).toContain('Saldo previsto (se ninguém pagar)');
+    expect(text).toContain('R$ 3.700,00');
+    expect(text).toContain('Saldo realizado (caixa até agora)');
+    expect(text).toContain('R$ 4.500,00');
+  });
+
+  it('shows the pending receivable gap between the two planned balances', () => {
+    const { fixture } = createComponent();
+    fixture.detectChanges();
+    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    expect(text).toContain('R$ 300,00 a receber pendente');
   });
 
   it('marks overspend categories (diff > 0) with the overspend class', () => {

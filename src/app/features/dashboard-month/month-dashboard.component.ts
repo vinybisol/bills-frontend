@@ -35,8 +35,9 @@ export class MonthDashboardComponent {
   readonly summary = computed(() => this.dashboard()?.summary ?? null);
   readonly byCategory = computed(() => this.dashboard()?.byCategory ?? []);
 
-  readonly isSaldoPrevistoNegative = computed(() => (this.summary()?.saldoPrevisto ?? 0) < 0);
-  readonly isSaldoRealNegative = computed(() => (this.summary()?.saldoReal ?? 0) < 0);
+  readonly isSaldoOtimistaNegative = computed(() => (this.summary()?.saldoPrevistoOtimista ?? 0) < 0);
+  readonly isSaldoPiorCasoNegative = computed(() => (this.summary()?.saldoPrevistoPiorCaso ?? 0) < 0);
+  readonly isSaldoRealizadoNegative = computed(() => (this.summary()?.saldoRealizado ?? 0) < 0);
 
   readonly isEmpty = computed(() => {
     const summary = this.summary();

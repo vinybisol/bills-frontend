@@ -51,6 +51,12 @@ describe('EntriesService', () => {
       incomesEffective: 5200,
       saldoPrevisto: 3500,
       saldoReal: 3700,
+      receivablePending: 750,
+      receivableReceived: 0,
+      paidFull: 0,
+      saldoPrevistoOtimista: 3500,
+      saldoPrevistoPiorCaso: 2750,
+      saldoRealizado: 3700,
     },
   };
 

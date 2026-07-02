@@ -9,12 +9,26 @@ export interface DashboardMonthSummary {
   actualExpense: number;
   plannedIncome: number;
   actualIncome: number;
+  /** @deprecated Alias of `saldoPrevistoOtimista`. */
   saldoPrevisto: number;
+  /** @deprecated Alias of `saldoRealizado`. */
   saldoReal: number;
   billsPaid: number;
   billsTotal: number;
   incomesReceived: number;
   incomesTotal: number;
+  /** Split amount still pending receipt this month. */
+  receivablePending: number;
+  /** Split amount already received this month. */
+  receivableReceived: number;
+  /** Full (not split) effective amount of bills already paid. */
+  paidFull: number;
+  /** Planned balance assuming everyone pays what they owe. */
+  saldoPrevistoOtimista: number;
+  /** Planned balance assuming nobody pays the pending receivable. */
+  saldoPrevistoPiorCaso: number;
+  /** Cash balance: what actually came in minus what actually went out (full value). */
+  saldoRealizado: number;
 }
 
 /** Planned vs actual (my share) for a single category, in a given month. */
