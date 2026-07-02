@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { type Observable } from 'rxjs';
-import { environment } from '../../../environments/environment';
+import { API_V1_BASE_URL } from './api-base-url';
 
 /** Aggregated totals for a month's dashboard. */
 export interface DashboardMonthSummary {
@@ -78,7 +78,7 @@ export interface DashboardYear {
 @Injectable({ providedIn: 'root' })
 export class DashboardService {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = `${environment.apiBaseUrl}/api/dashboard`;
+  private readonly baseUrl = `${API_V1_BASE_URL}/dashboard`;
 
   /** Fetches the summary and per-category breakdown for a single month. */
   getMonth(year: number, month: number): Observable<DashboardMonth> {

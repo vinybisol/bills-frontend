@@ -47,13 +47,13 @@ describe('ReceivablesService', () => {
 
   afterEach(() => httpMock.verify());
 
-  it('getMonth calls GET /api/receivables/month with year and month params', () => {
+  it('getMonth calls GET /api/v1/receivables/month with year and month params', () => {
     let result: ReceivablesMonth | undefined;
 
     service.getMonth(2026, 7).subscribe((r) => (result = r));
 
     const req = httpMock.expectOne(
-      (r) => r.url.endsWith('/api/receivables/month') && r.params.get('year') === '2026' && r.params.get('month') === '7',
+      (r) => r.url.endsWith('/api/v1/receivables/month') && r.params.get('year') === '2026' && r.params.get('month') === '7',
     );
     expect(req.request.method).toBe('GET');
     req.flush(monthResponse);
@@ -61,10 +61,10 @@ describe('ReceivablesService', () => {
     expect(result).toEqual(monthResponse);
   });
 
-  it('mark calls POST /api/receivables/{entryId}/mark with an empty body when no date is given', () => {
+  it('mark calls POST /api/v1/receivables/{entryId}/mark with an empty body when no date is given', () => {
     service.mark('12').subscribe();
 
-    const req = httpMock.expectOne((r) => r.url.endsWith('/api/receivables/12/mark'));
+    const req = httpMock.expectOne((r) => r.url.endsWith('/api/v1/receivables/12/mark'));
     expect(req.request.method).toBe('POST');
     expect(req.request.body).toEqual({});
     req.flush(null);
@@ -73,26 +73,26 @@ describe('ReceivablesService', () => {
   it('mark sends the receivedDate when given', () => {
     service.mark('12', '2026-07-05').subscribe();
 
-    const req = httpMock.expectOne((r) => r.url.endsWith('/api/receivables/12/mark'));
+    const req = httpMock.expectOne((r) => r.url.endsWith('/api/v1/receivables/12/mark'));
     expect(req.request.body).toEqual({ receivedDate: '2026-07-05' });
     req.flush(null);
   });
 
-  it('unmark calls POST /api/receivables/{entryId}/unmark', () => {
+  it('unmark calls POST /api/v1/receivables/{entryId}/unmark', () => {
     service.unmark('12').subscribe();
 
-    const req = httpMock.expectOne((r) => r.url.endsWith('/api/receivables/12/unmark'));
+    const req = httpMock.expectOne((r) => r.url.endsWith('/api/v1/receivables/12/unmark'));
     expect(req.request.method).toBe('POST');
     expect(req.request.body).toEqual({});
     req.flush(null);
   });
 
-  it('markBatch calls POST /api/receivables/mark-batch with entryIds', () => {
+  it('markBatch calls POST /api/v1/receivables/mark-batch with entryIds', () => {
     let result: MarkBatchResult | undefined;
 
     service.markBatch(['12', '13']).subscribe((r) => (result = r));
 
-    const req = httpMock.expectOne((r) => r.url.endsWith('/api/receivables/mark-batch'));
+    const req = httpMock.expectOne((r) => r.url.endsWith('/api/v1/receivables/mark-batch'));
     expect(req.request.method).toBe('POST');
     expect(req.request.body).toEqual({ entryIds: ['12', '13'] });
     req.flush({ marked: 2 });
@@ -103,7 +103,7 @@ describe('ReceivablesService', () => {
   it('markBatch includes receivedDate when given', () => {
     service.markBatch(['12'], '2026-07-05').subscribe();
 
-    const req = httpMock.expectOne((r) => r.url.endsWith('/api/receivables/mark-batch'));
+    const req = httpMock.expectOne((r) => r.url.endsWith('/api/v1/receivables/mark-batch'));
     expect(req.request.body).toEqual({ entryIds: ['12'], receivedDate: '2026-07-05' });
     req.flush({ marked: 1 });
   });
@@ -117,7 +117,7 @@ describe('ReceivablesService', () => {
 
     const req = httpMock.expectOne(
       (r) =>
-        r.url.endsWith('/api/receivables/history') &&
+        r.url.endsWith('/api/v1/receivables/history') &&
         r.params.get('personId') === '1' &&
         r.params.get('fromYear') === '2026' &&
         r.params.get('fromMonth') === '1' &&
@@ -134,7 +134,7 @@ describe('ReceivablesService', () => {
   it('getHistory omits status param when not given', () => {
     service.getHistory({ personId: '1', fromYear: 2026, fromMonth: 1, toYear: 2026, toMonth: 12 }).subscribe();
 
-    const req = httpMock.expectOne((r) => r.url.endsWith('/api/receivables/history'));
+    const req = httpMock.expectOne((r) => r.url.endsWith('/api/v1/receivables/history'));
     expect(req.request.params.has('status')).toBe(false);
     req.flush(historyResponse);
   });

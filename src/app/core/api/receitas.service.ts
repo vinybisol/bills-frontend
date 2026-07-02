@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { type Observable } from 'rxjs';
-import { environment } from '../../../environments/environment';
+import { API_V1_BASE_URL } from './api-base-url';
 
 /** The allowed income kinds. */
 export type IncomeKind = 'recurring' | 'one_off';
@@ -27,15 +27,15 @@ export interface IncomeInput {
  * so every call here is already authenticated.
  *
  * Contract:
- * - `GET    /incomes`      → only active incomes
- * - `POST   /incomes`      → created income
- * - `PUT    /incomes/:id`  → updated income
- * - `DELETE /incomes/:id`  → soft delete (server flips `active` to false)
+ * - `GET    /api/v1/incomes`      → only active incomes
+ * - `POST   /api/v1/incomes`      → created income
+ * - `PUT    /api/v1/incomes/:id`  → updated income
+ * - `DELETE /api/v1/incomes/:id`  → soft delete (server flips `active` to false)
  */
 @Injectable({ providedIn: 'root' })
 export class ReceitasService {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = `${environment.apiBaseUrl}/incomes`;
+  private readonly baseUrl = `${API_V1_BASE_URL}/incomes`;
 
   /** Lists active incomes. */
   list(): Observable<Income[]> {

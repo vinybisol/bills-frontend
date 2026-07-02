@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { type Observable } from 'rxjs';
-import { environment } from '../../../environments/environment';
+import { API_V1_BASE_URL } from './api-base-url';
 
 /** A spending category (molde) the user groups bills under. */
 export interface Category {
@@ -20,15 +20,15 @@ export interface CategoryInput {
  * so every call here is already authenticated.
  *
  * Contract:
- * - `GET    /categories`      → only active categories
- * - `POST   /categories`      → created category
- * - `PUT    /categories/:id`  → updated category
- * - `DELETE /categories/:id`  → soft delete (server flips `active` to false)
+ * - `GET    /api/v1/categories`      → only active categories
+ * - `POST   /api/v1/categories`      → created category
+ * - `PUT    /api/v1/categories/:id`  → updated category
+ * - `DELETE /api/v1/categories/:id`  → soft delete (server flips `active` to false)
  */
 @Injectable({ providedIn: 'root' })
 export class CategoriesService {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = `${environment.apiBaseUrl}/categories`;
+  private readonly baseUrl = `${API_V1_BASE_URL}/categories`;
 
   /** Lists active categories. */
   list(): Observable<Category[]> {

@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { type Observable } from 'rxjs';
-import { environment } from '../../../environments/environment';
+import { API_V1_BASE_URL } from './api-base-url';
 
 /** A person the user shares bills with or tracks debts for. */
 export interface Person {
@@ -20,15 +20,15 @@ export interface PersonInput {
  * so every call here is already authenticated.
  *
  * Contract:
- * - `GET    /persons`      → only active people
- * - `POST   /persons`      → created person
- * - `PUT    /persons/:id`  → updated person
- * - `DELETE /persons/:id`  → soft delete (server flips `active` to false)
+ * - `GET    /api/v1/persons`      → only active people
+ * - `POST   /api/v1/persons`      → created person
+ * - `PUT    /api/v1/persons/:id`  → updated person
+ * - `DELETE /api/v1/persons/:id`  → soft delete (server flips `active` to false)
  */
 @Injectable({ providedIn: 'root' })
 export class PeopleService {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = `${environment.apiBaseUrl}/persons`;
+  private readonly baseUrl = `${API_V1_BASE_URL}/persons`;
 
   /** Lists active people. */
   list(): Observable<Person[]> {

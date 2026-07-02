@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { type Observable } from 'rxjs';
-import { environment } from '../../../environments/environment';
+import { API_V1_BASE_URL } from './api-base-url';
 
 /** The variation of a bill-history item's effective amount vs. the previous period. */
 export interface BillHistoryVariation {
@@ -59,7 +59,7 @@ export interface BillHistoryQuery {
 @Injectable({ providedIn: 'root' })
 export class BillHistoryService {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = `${environment.apiBaseUrl}/api/bills`;
+  private readonly baseUrl = `${API_V1_BASE_URL}/bills`;
 
   /** Fetches a bill's history, optionally narrowed to a period window. */
   getHistory(query: BillHistoryQuery): Observable<BillHistory> {
