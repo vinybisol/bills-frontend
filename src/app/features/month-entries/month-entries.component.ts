@@ -47,8 +47,9 @@ export class MonthEntriesComponent {
     () => !this.loading() && !this.error() && this.bills().length === 0 && this.incomes().length === 0,
   );
 
-  readonly isSaldoRealNegative = computed(() => (this.totals()?.saldoReal ?? 0) < 0);
-  readonly isSaldoPrevistoNegative = computed(() => (this.totals()?.saldoPrevisto ?? 0) < 0);
+  readonly isSaldoOtimistaNegative = computed(() => (this.totals()?.saldoPrevistoOtimista ?? 0) < 0);
+  readonly isSaldoPiorCasoNegative = computed(() => (this.totals()?.saldoPrevistoPiorCaso ?? 0) < 0);
+  readonly isSaldoRealizadoNegative = computed(() => (this.totals()?.saldoRealizado ?? 0) < 0);
 
   readonly periodKind = computed<'past' | 'present' | 'future'>(() => {
     const y = this.year();

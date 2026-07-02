@@ -202,15 +202,24 @@
           </div>
           <div class="summary-divider"></div>
           <div class="summary-row summary-balance">
-            <span class="summary-label">Saldo previsto</span>
-            <span class="summary-value" [class.negative]="isSaldoPrevistoNegative()">
-              R$ {{ formatAmount(totals()!.saldoPrevisto) }}
+            <span class="summary-label">Saldo previsto (se todos pagarem)</span>
+            <span class="summary-value" [class.negative]="isSaldoOtimistaNegative()">
+              R$ {{ formatAmount(totals()!.saldoPrevistoOtimista) }}
             </span>
           </div>
           <div class="summary-row summary-balance">
-            <span class="summary-label">Saldo real</span>
-            <span class="summary-value" [class.negative]="isSaldoRealNegative()">
-              R$ {{ formatAmount(totals()!.saldoReal) }}
+            <span class="summary-label">Saldo previsto (se ninguém pagar)</span>
+            <span class="summary-value" [class.alert]="isSaldoPiorCasoNegative()">
+              R$ {{ formatAmount(totals()!.saldoPrevistoPiorCaso) }}
+            </span>
+          </div>
+          <div class="summary-row summary-gap" title="Diferença entre o saldo otimista e o pior caso">
+            <span class="summary-label">R$ {{ formatAmount(totals()!.receivablePending) }} a receber pendente</span>
+          </div>
+          <div class="summary-row summary-balance">
+            <span class="summary-label">Saldo realizado (caixa até agora)</span>
+            <span class="summary-value" [class.negative]="isSaldoRealizadoNegative()">
+              R$ {{ formatAmount(totals()!.saldoRealizado) }}
             </span>
           </div>
         </div>

@@ -86,6 +86,12 @@ describe('MonthEntriesComponent', () => {
       incomesEffective: 5200,
       saldoPrevisto: 3400,
       saldoReal: 5100,
+      receivablePending: 750,
+      receivableReceived: 250,
+      paidFull: 100,
+      saldoPrevistoOtimista: 3400,
+      saldoPrevistoPiorCaso: 2650,
+      saldoRealizado: 5350,
     },
   };
 
@@ -95,6 +101,9 @@ describe('MonthEntriesComponent', () => {
       ...mockEntries.totals,
       saldoPrevisto: -500,
       saldoReal: -200,
+      saldoPrevistoOtimista: -500,
+      saldoPrevistoPiorCaso: -1250,
+      saldoRealizado: -200,
     },
   };
 
@@ -252,21 +261,60 @@ describe('MonthEntriesComponent', () => {
     expect(serviceMock.getEntries).toHaveBeenCalledWith(2025, 3);
   });
 
-  it('isSaldoRealNegative is true when saldoReal is negative', () => {
+  it('isSaldoRealizadoNegative is true when saldoRealizado is negative', () => {
     serviceMock.getEntries = vi.fn(() => of(structuredClone(negativeEntries)));
     const component = createComponent();
-    expect(component.isSaldoRealNegative()).toBe(true);
+    expect(component.isSaldoRealizadoNegative()).toBe(true);
   });
 
-  it('isSaldoRealNegative is false when saldoReal is positive', () => {
+  it('isSaldoRealizadoNegative is false when saldoRealizado is positive', () => {
     const component = createComponent();
-    expect(component.isSaldoRealNegative()).toBe(false);
+    expect(component.isSaldoRealizadoNegative()).toBe(false);
   });
 
-  it('isSaldoPrevistoNegative is true when saldoPrevisto is negative', () => {
+  it('isSaldoOtimistaNegative is true when saldoPrevistoOtimista is negative', () => {
     serviceMock.getEntries = vi.fn(() => of(structuredClone(negativeEntries)));
     const component = createComponent();
-    expect(component.isSaldoPrevistoNegative()).toBe(true);
+    expect(component.isSaldoOtimistaNegative()).toBe(true);
+  });
+
+  it('isSaldoPiorCasoNegative is true when saldoPrevistoPiorCaso is negative', () => {
+    serviceMock.getEntries = vi.fn(() => of(structuredClone(negativeEntries)));
+    const component = createComponent();
+    expect(component.isSaldoPiorCasoNegative()).toBe(true);
+  });
+
+  it('isSaldoPiorCasoNegative is false when saldoPrevistoPiorCaso is positive', () => {
+    const component = createComponent();
+    expect(component.isSaldoPiorCasoNegative()).toBe(false);
+  });
+
+  it('renders the three balances in the month summary', () => {
+    const fixture = createFixture();
+    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    expect(text).toContain('Saldo previsto (se todos pagarem)');
+    expect(text).toContain('R$ 3.400,00');
+    expect(text).toContain('Saldo previsto (se ninguém pagar)');
+    expect(text).toContain('R$ 2.650,00');
+    expect(text).toContain('Saldo realizado (caixa até agora)');
+    expect(text).toContain('R$ 5.350,00');
+  });
+
+  it('marks the worst-case balance with the alert tone (not the error tone) when negative', () => {
+    serviceMock.getEntries = vi.fn(() => of(structuredClone(negativeEntries)));
+    const fixture = createFixture();
+    const values = Array.from(
+      (fixture.nativeElement as HTMLElement).querySelectorAll('.summary-balance .summary-value'),
+    );
+    const piorCaso = values.find((el) => el.textContent?.includes('1.250,00'));
+    expect(piorCaso?.classList.contains('alert')).toBe(true);
+    expect(piorCaso?.classList.contains('negative')).toBe(false);
+  });
+
+  it('shows the pending receivable gap between the two planned balances', () => {
+    const fixture = createFixture();
+    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    expect(text).toContain('R$ 750,00 a receber pendente');
   });
 
   it('renders "A receber" (pending) and "Recebido" in the month summary', () => {

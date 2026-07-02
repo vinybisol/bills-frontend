@@ -108,6 +108,21 @@
   &.negative {
     color: var(--color-danger);
   }
+
+  /* Soft alert tone: the worst-case balance is expected to dip negative mid-month
+     as pending receivables accrue — this is not an error, just a risk to watch. */
+  &.alert {
+    color: var(--color-warning);
+  }
+}
+
+.summary-gap {
+  font-size: 0.8rem;
+
+  .summary-label {
+    color: var(--color-muted);
+    font-style: italic;
+  }
 }
 
 .chart-section,

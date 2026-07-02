@@ -16,6 +16,7 @@ Todos os endpoints vivem sob o prefixo **`/api/v1`** (base URL centralizada em `
 
 ## Lançamentos
 - `GET /api/v1/entries?year=&month=` → {bills[], incomes[], totals}. `totals.receivable` = a receber pendente; `totals.received` = já recebido no mês.
+- `totals` também traz os três saldos: `saldoPrevistoOtimista` (todos pagam), `saldoPrevistoPiorCaso` (ninguém mais paga o pendente = otimista − `receivablePending`) e `saldoRealizado` (caixa: recebido − pago, valor cheio). `receivablePending`/`receivableReceived` são aliases de `receivable`/`received`; `paidFull` é o valor cheio (não a minha parte) das contas pagas. `saldoPrevisto` e `saldoReal` seguem existindo como aliases de `saldoPrevistoOtimista` e `saldoRealizado` respectivamente — não recalcular no cliente, usar os valores prontos.
 - `POST /api/v1/entries/bill` {billId,year,month,plannedAmount} · `POST /api/v1/entries/income` {incomeId,...} · `DELETE` de ambos (409 se pago/recebido).
 - `PATCH /api/v1/entries/bill/{id}` (409 se congelado) · `.../pay` {actualAmount?,paidDate?} · `.../unpay`.
 - `PATCH /api/v1/entries/income/{id}` · `.../receive` · `.../unreceive`.
@@ -24,7 +25,7 @@ Todos os endpoints vivem sob o prefixo **`/api/v1`** (base URL centralizada em `
 - `POST /api/v1/bills/{billId}/recalculate` {fromYear,fromMonth,newAmount} → {updatedEntries, skippedPaid, newDefaultAmount}.
 
 ## Dashboards
-- `GET /api/v1/dashboard/month?year=&month=` → {summary, byCategory}.
+- `GET /api/v1/dashboard/month?year=&month=` → {summary, byCategory}. `summary` traz os mesmos três saldos e os mesmos campos de receivable/paidFull descritos em Lançamentos.
 - `GET /api/v1/dashboard/year?year=` → {months[12], byCategory, totals}.
 
 ## A receber
