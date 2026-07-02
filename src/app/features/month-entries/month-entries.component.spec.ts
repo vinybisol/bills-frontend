@@ -84,6 +84,7 @@ describe('MonthEntriesComponent', () => {
       received: 250,
       incomesPlanned: 5000,
       incomesEffective: 5200,
+      incomesReceived: 5200,
       saldoPrevisto: 3400,
       saldoReal: 5100,
       receivablePending: 750,
@@ -324,6 +325,39 @@ describe('MonthEntriesComponent', () => {
     expect(text).toContain('R$ 750,00');
     expect(text).toContain('Recebido');
     expect(text).toContain('R$ 250,00');
+  });
+
+  it('shows only received income in "Receitas recebidas", not the unreceived planned fallback', () => {
+    // Regression for issue #41: an unreceived income entry (effectiveAmount falls back to planned)
+    // must not inflate the "Receitas recebidas" card.
+    const withUnreceivedIncome: MonthEntries = {
+      ...mockEntries,
+      incomes: [
+        ...mockEntries.incomes,
+        {
+          id: 'ie-2',
+          incomeId: 'i-2',
+          name: 'Freela',
+          plannedAmount: 1000,
+          actualAmount: null,
+          effectiveAmount: 1000,
+          received: false,
+          receivedDate: null,
+        },
+      ],
+      totals: {
+        ...mockEntries.totals,
+        incomesPlanned: 6000,
+        incomesEffective: 6200, // 5200 (Salário, received) + 1000 (Freela, not received)
+        incomesReceived: 5200, // only Salário
+      },
+    };
+    serviceMock.getEntries = vi.fn(() => of(structuredClone(withUnreceivedIncome)));
+    const fixture = createFixture();
+    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    expect(text).toContain('Receitas recebidas');
+    expect(text).toContain('R$ 5.200,00');
+    expect(text).not.toContain('R$ 6.200,00');
   });
 
   it('load() resets error and reloads entries', () => {
