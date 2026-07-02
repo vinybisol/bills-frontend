@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { type Observable } from 'rxjs';
-import { environment } from '../../../environments/environment';
+import { API_V1_BASE_URL } from './api-base-url';
 
 /** A bill entry for a specific month. */
 export interface BillEntry {
@@ -81,7 +81,7 @@ export interface CreateIncomeEntryInput {
 @Injectable({ providedIn: 'root' })
 export class EntriesService {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = `${environment.apiBaseUrl}/api/entries`;
+  private readonly baseUrl = `${API_V1_BASE_URL}/entries`;
 
   getEntries(year: number, month: number): Observable<MonthEntries> {
     return this.http.get<MonthEntries>(this.baseUrl, {

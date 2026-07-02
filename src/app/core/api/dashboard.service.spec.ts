@@ -59,13 +59,13 @@ describe('DashboardService', () => {
 
   afterEach(() => httpMock.verify());
 
-  it('getMonth calls GET /api/dashboard/month with year and month params', () => {
+  it('getMonth calls GET /api/v1/dashboard/month with year and month params', () => {
     let result: DashboardMonth | undefined;
 
     service.getMonth(2026, 7).subscribe((r) => (result = r));
 
     const req = httpMock.expectOne(
-      (r) => r.url.endsWith('/api/dashboard/month') && r.params.get('year') === '2026' && r.params.get('month') === '7',
+      (r) => r.url.endsWith('/api/v1/dashboard/month') && r.params.get('year') === '2026' && r.params.get('month') === '7',
     );
     expect(req.request.method).toBe('GET');
     req.flush(monthResponse);
@@ -73,12 +73,12 @@ describe('DashboardService', () => {
     expect(result).toEqual(monthResponse);
   });
 
-  it('getYear calls GET /api/dashboard/year with year param', () => {
+  it('getYear calls GET /api/v1/dashboard/year with year param', () => {
     let result: DashboardYear | undefined;
 
     service.getYear(2026).subscribe((r) => (result = r));
 
-    const req = httpMock.expectOne((r) => r.url.endsWith('/api/dashboard/year') && r.params.get('year') === '2026');
+    const req = httpMock.expectOne((r) => r.url.endsWith('/api/v1/dashboard/year') && r.params.get('year') === '2026');
     expect(req.request.method).toBe('GET');
     req.flush(yearResponse);
 

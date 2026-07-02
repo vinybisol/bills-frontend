@@ -1,36 +1,39 @@
 # API consumida pelo Frontend
 
-Base URL no `environment`. Interceptor injeta `Authorization: Bearer <firebase-jwt>`. Confiar nos derivados/totais retornados; não recalcular no cliente.
+Todos os endpoints vivem sob o prefixo **`/api/v1`** (base URL centralizada em `src/app/core/api/api-base-url.ts`). Interceptor injeta `Authorization: Bearer <firebase-jwt>`. Confiar nos derivados/totais retornados; não recalcular no cliente.
+
+## Infra
+- `GET /api/v1/health` → liveness autenticada.
 
 ## Identidade
-- `GET /me` → {id, name, email}.
+- `GET /api/v1/me` → {id, name, email}.
 
-## Cadastros (**sem prefixo `/api`**)
-- `/categories`, `/persons`, `/incomes`, `/bills` — GET / POST / PUT `/{id}` / DELETE `/{id}` (desativa).
+## Cadastros
+- `/api/v1/categories`, `/api/v1/persons`, `/api/v1/incomes`, `/api/v1/bills` — GET / POST / PUT `/{id}` / DELETE `/{id}` (desativa).
 
 ## Projeção
-- `POST /api/projection/{year}` → {billEntriesCreated, incomeEntriesCreated, skipped}. Idempotente.
+- `POST /api/v1/projection/{year}` → {billEntriesCreated, incomeEntriesCreated, skipped}. Idempotente.
 
 ## Lançamentos
-- `GET /api/entries?year=&month=` → {bills[], incomes[], totals}. `totals.receivable` = a receber pendente; `totals.received` = já recebido no mês.
-- `POST /api/entries/bill` {billId,year,month,plannedAmount} · `POST /api/entries/income` {incomeId,...} · `DELETE` de ambos (409 se pago/recebido).
-- `PATCH /api/entries/bill/{id}` (409 se congelado) · `.../pay` {actualAmount?,paidDate?} · `.../unpay`.
-- `PATCH /api/entries/income/{id}` · `.../receive` · `.../unreceive`.
+- `GET /api/v1/entries?year=&month=` → {bills[], incomes[], totals}. `totals.receivable` = a receber pendente; `totals.received` = já recebido no mês.
+- `POST /api/v1/entries/bill` {billId,year,month,plannedAmount} · `POST /api/v1/entries/income` {incomeId,...} · `DELETE` de ambos (409 se pago/recebido).
+- `PATCH /api/v1/entries/bill/{id}` (409 se congelado) · `.../pay` {actualAmount?,paidDate?} · `.../unpay`.
+- `PATCH /api/v1/entries/income/{id}` · `.../receive` · `.../unreceive`.
 
 ## Recálculo
-- `POST /api/bills/{billId}/recalculate` {fromYear,fromMonth,newAmount} → {updatedEntries, skippedPaid, newDefaultAmount}.
+- `POST /api/v1/bills/{billId}/recalculate` {fromYear,fromMonth,newAmount} → {updatedEntries, skippedPaid, newDefaultAmount}.
 
 ## Dashboards
-- `GET /api/dashboard/month?year=&month=` → {summary, byCategory}.
-- `GET /api/dashboard/year?year=` → {months[12], byCategory, totals}.
+- `GET /api/v1/dashboard/month?year=&month=` → {summary, byCategory}.
+- `GET /api/v1/dashboard/year?year=` → {months[12], byCategory, totals}.
 
 ## A receber
-- `GET /api/receivables/month?year=&month=` → {byPerson[], totalPendenteGeral}.
-- `POST /api/receivables/{entryId}/mark` {receivedDate?} · `/unmark` · `POST /api/receivables/mark-batch` {entryIds,receivedDate?}.
-- `GET /api/receivables/history?personId=&status=&...` → {totals, items}.
+- `GET /api/v1/receivables/month?year=&month=` → {byPerson[], totalPendenteGeral}.
+- `POST /api/v1/receivables/{entryId}/mark` {receivedDate?} · `/unmark` · `POST /api/v1/receivables/mark-batch` {entryIds,receivedDate?}.
+- `GET /api/v1/receivables/history?personId=&status=&...` → {totals, items}.
 
 ## Histórico de conta
-- `GET /api/bills/{billId}/history?...` → {header, summary, items(com variation)}.
+- `GET /api/v1/bills/{billId}/history?...` → {header, summary, items(com variation)}.
 
 ## Erros a tratar na UI
 - 401 → sessão/login. 409 → imutabilidade ("desfaça para editar") ou duplicado. 400 → validação. 404 → recurso inexistente.

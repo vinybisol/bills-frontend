@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { type Observable } from 'rxjs';
-import { environment } from '../../../environments/environment';
+import { API_V1_BASE_URL } from './api-base-url';
 
 /** The allowed bill kinds. */
 export type BillKind = 'recurring' | 'one_off';
@@ -33,16 +33,15 @@ export interface BillInput {
  * so every call here is already authenticated.
  *
  * Contract:
- * - `GET    /bills`      → only active bills
- * - `POST   /bills`      → created bill
- * - `PUT    /bills/:id`  → updated bill
- * - `DELETE /bills/:id`  → soft delete (server flips `active` to false)
+ * - `GET    /api/v1/bills`      → only active bills
+ * - `POST   /api/v1/bills`      → created bill
+ * - `PUT    /api/v1/bills/:id`  → updated bill
+ * - `DELETE /api/v1/bills/:id`  → soft delete (server flips `active` to false)
  */
 @Injectable({ providedIn: 'root' })
 export class BillsService {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = `${environment.apiBaseUrl}/bills`;
-  private readonly recalculateBaseUrl = `${environment.apiBaseUrl}/api/bills`;
+  private readonly baseUrl = `${API_V1_BASE_URL}/bills`;
 
   /** Lists active bills. */
   list(): Observable<Bill[]> {
@@ -66,7 +65,7 @@ export class BillsService {
 
   /** Propagates a new amount to all unpaid entries from a given month forward. */
   recalculate(billId: string, fromYear: number, fromMonth: number, newAmount: number): Observable<RecalculateResult> {
-    return this.http.post<RecalculateResult>(`${this.recalculateBaseUrl}/${billId}/recalculate`, {
+    return this.http.post<RecalculateResult>(`${this.baseUrl}/${billId}/recalculate`, {
       fromYear,
       fromMonth,
       newAmount,
@@ -74,7 +73,7 @@ export class BillsService {
   }
 }
 
-/** Response returned by POST /bills/{id}/recalculate. */
+/** Response returned by POST /api/v1/bills/{id}/recalculate. */
 export interface RecalculateResult {
   billId: number;
   updatedEntries: number;

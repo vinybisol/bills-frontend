@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { type Observable } from 'rxjs';
-import { environment } from '../../../environments/environment';
+import { API_V1_BASE_URL } from './api-base-url';
 
 /** A single receivable item (a bill's receivable share owed by a person, in a given month). */
 export interface ReceivableItem {
@@ -89,7 +89,7 @@ export interface ReceivablesHistoryQuery {
 @Injectable({ providedIn: 'root' })
 export class ReceivablesService {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = `${environment.apiBaseUrl}/api/receivables`;
+  private readonly baseUrl = `${API_V1_BASE_URL}/receivables`;
 
   /** Fetches the receivables panel for a given month, grouped by person. */
   getMonth(year: number, month: number): Observable<ReceivablesMonth> {
