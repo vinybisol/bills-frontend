@@ -1,3 +1,5 @@
+[![Deploy to Firebase Hosting](https://github.com/vinybisol/bills-frontend/actions/workflows/deploy.yml/badge.svg)](https://github.com/vinybisol/bills-frontend/actions/workflows/deploy.yml)
+
 # Orçamento Pessoal — Frontend
 
 App web **mobile-first** de orçamento pessoal (Angular 22 + Firebase Auth, deploy no
