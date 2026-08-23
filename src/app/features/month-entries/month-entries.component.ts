@@ -5,6 +5,7 @@ import { EntriesService, type BillEntry, type IncomeEntry, type MonthEntries, ty
 import { ProjectionService, type ProjectionResult } from '../../core/api/projection.service';
 import { BillsService, type Bill, type RecalculateResult } from '../../core/api/bills.service';
 import { ReceitasService, type Income } from '../../core/api/receitas.service';
+import { BalanceCard, MonthlyBalanceCard } from "./monthly-balance-card/monthly-balance-card";
 
 const MONTH_NAMES = [
   'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
@@ -14,7 +15,7 @@ const MONTH_NAMES = [
 @Component({
   selector: 'app-month-entries',
   standalone: true,
-  imports: [],
+  imports: [MonthlyBalanceCard],
   templateUrl: './month-entries.component.html',
   styleUrl: './month-entries.component.scss',
 })
@@ -126,6 +127,31 @@ export class MonthEntriesComponent {
   readonly deleteConfirmType = signal<'bill' | 'income'>('bill');
   readonly deleting = signal(false);
   readonly deleteError = signal<string | null>(null);
+
+  // --- Multi Selection ---
+  readonly selectionMode = signal(false);
+  selectedEntries = signal<Set<BillEntry>>(new Set());
+
+  // Sumarry bils balance  
+  readonly summary = computed<BalanceCard>(() => {
+    let summary = Array.from(this.selectedEntries()).reduce<{ effectiveAmount: number, myShare: number }>((valorAnterior, entry, index, array) => {
+      return {
+        effectiveAmount: valorAnterior.effectiveAmount + entry.effectiveAmount,
+        myShare: valorAnterior.myShare + entry.myShare
+
+      }
+    },
+      {
+        effectiveAmount: 0,
+        myShare: 0
+      }
+    );
+    return {
+      title: 'resumo',
+      value1: summary.effectiveAmount,
+      value2: summary.myShare
+    };
+  });
 
   constructor() {
     this.load();
@@ -515,6 +541,24 @@ export class MonthEntriesComponent {
         );
       },
     });
+  }
+
+  // --- Multi selection ---
+  enterSelectionMode() {
+    const isSelectionMode = !this.selectionMode();
+    if (isSelectionMode == false)
+      this.selectedEntries.set(new Set());
+    this.selectionMode.set(isSelectionMode);
+  }
+
+  toggleSelected(entry: BillEntry): void {
+    const current = new Set(this.selectedEntries());
+    if (current.has(entry)) {
+      current.delete(entry);
+    } else {
+      current.add(entry);
+    }
+    this.selectedEntries.set(current);
   }
 
   // --- Formatting helpers ---
