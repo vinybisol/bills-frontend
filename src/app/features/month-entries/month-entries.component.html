@@ -9,8 +9,11 @@
     <button class="nav-btn" (click)="nextMonth()" aria-label="Próximo mês">&#8250;</button>
   </header>
 
-  <!-- Year actions bar (always visible) -->
-  <div class="year-actions">
+  <div class="header-actions">
+    <button class="generate-btn" (click)="enterSelectionMode()" [disabled]="loading()">
+      &#9745; Marcar
+    </button>
+    <!-- Year actions bar (always visible) -->
     <button class="generate-btn" (click)="openGenerateDialog()" [disabled]="loading()">
       &#9654; Gerar ano
     </button>
@@ -48,9 +51,6 @@
   <section class="entries-section">
     <div class="section-header">
       <h2 class="section-title">Despesas</h2>
-      <button class="add-avulso-btn" (click)="enterSelectionMode()" aria-label="Adicionar receita avulsa">
-        Calcular
-      </button>
       <button class="add-avulso-btn" (click)="openAddAvulsoDialog('bill')" aria-label="Adicionar despesa avulsa">
         + Avulso
       </button>
@@ -60,24 +60,15 @@
     <p class="no-items">Sem despesas neste mês.</p>
     }
 
-    @if (this.selectionMode()) {
-    @for (bill of bills(); track bill.id) {
-    <label class="item-row">
-      <input type="checkbox" [attr.aria-label]="'Selecionar ' + bill.name" (change)="toggleSelected(bill)">
-      <span class="item-name">{{ bill.name }}</span>
-      <span class="item-amount">R$ {{ formatAmount(bill.plannedAmount) }}</span>
-      <span class="item-status" [class.received]="bill.receivable">
-        {{ bill.receivable ? 'Recebido' : 'Pendente' }}
-      </span>
-
-    </label>
-    }
-    }
-    @else {
     @for (bill of bills(); track bill.id) {
     <div class="entry-card" [class.entry-paid]="bill.paid">
       <div class="entry-main">
-        <span class="entry-name">{{ bill.name }}</span>
+        <label class="item-row">
+          @if(this.selectionMode()){
+          <input type="checkbox" [attr.aria-label]="'Selecionar ' + bill.name" (change)="toggleSelectedBill(bill)">
+          }
+          <span class="entry-name">{{ bill.name }}</span>
+        </label>
         <span class="entry-category">{{ bill.category }}</span>
       </div>
 
@@ -133,7 +124,6 @@
       </div>
     </div>
     }
-    }
   </section>
 
   <!-- Incomes section -->
@@ -155,7 +145,13 @@
     @for (income of incomes(); track income.id) {
     <div class="entry-card" [class.entry-received]="income.received">
       <div class="entry-main">
-        <span class="entry-name">{{ income.name }}</span>
+        <label class="item-row">
+          @if(this.selectionMode()){
+          <input type="checkbox" [attr.aria-label]="'Selecionar ' + income.name"
+            (change)="toggleSelectedIncome(income)">
+          }
+          <span class="entry-name">{{ income.name }}</span>
+        </label>
       </div>
 
       <div class="entry-amounts">

@@ -95,10 +95,10 @@
   }
 }
 
-/* Year actions bar */
-.year-actions {
+/* Header actions bar */
+.header-actions {
   display: flex;
-  justify-content: flex-end;
+  justify-content: space-between;
   margin-bottom: 1rem;
 }
 

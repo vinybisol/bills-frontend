@@ -2,9 +2,16 @@
 <div class="floating-box">
     <section class="metric-card">
         <span class="label">{{parameters().title}}</span>
-        <strong class="value">Valor real : {{ parameters().value1}}</strong>
-        <strong class="value">Minha parte : {{ parameters().value2}}</strong>
-        <!-- <small [class.positive]="parameters().value2 > 0" [class.negative]="parameters().value2 < 0">
-            Minha parte : {{parameters().value2}}</small> -->
+        <strong [hidden]="parameters().billEffectiveAmount == 0">Despesa total : {{
+            parameters().billEffectiveAmount | currency:'BRL'}}</strong>
+        <strong [hidden]="parameters().billMyShare == 0">Minha parte : {{
+            parameters().billMyShare| currency:'BRL'}}</strong>
+        <strong [hidden]="parameters().incomeEffectiveAmount == 0">Receita : {{
+            parameters().incomeEffectiveAmount|
+            currency:'BRL'}}</strong>
+        <strong [class.positive]="parameters().result > 0" [class.negative]="parameters().result < 0">
+            Total : {{parameters().result| currency:'BRL'}}</strong>
+        <strong [class.positive]="parameters().myShareResult > 0" [class.negative]="parameters().myShareResult < 0">
+            Minha parte : {{parameters().myShareResult| currency:'BRL'}}</strong>
     </section>
 </div>

@@ -8,8 +8,11 @@ describe('MonthlyBalanceCard', () => {
 
   const mockParameters: BalanceCard = {
     title: 'Saldo Mensal',
-    value1: 100,
-    value2: 200
+    billEffectiveAmount: 300,
+    billMyShare: 200,
+    incomeEffectiveAmount: 300,
+    result: 0,
+    myShareResult: 100
   }
 
   beforeEach(async () => {

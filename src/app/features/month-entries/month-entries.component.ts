@@ -130,11 +130,12 @@ export class MonthEntriesComponent {
 
   // --- Multi Selection ---
   readonly selectionMode = signal(false);
-  selectedEntries = signal<Set<BillEntry>>(new Set());
+  selectedBillEntries = signal<Set<BillEntry>>(new Set());
+  selectedIncomeEntries = signal<Set<IncomeEntry>>(new Set());
 
   // Sumarry bils balance  
   readonly summary = computed<BalanceCard>(() => {
-    let summary = Array.from(this.selectedEntries()).reduce<{ effectiveAmount: number, myShare: number }>((valorAnterior, entry, index, array) => {
+    let billSummary = Array.from(this.selectedBillEntries()).reduce<{ effectiveAmount: number, myShare: number }>((valorAnterior, entry, index, array) => {
       return {
         effectiveAmount: valorAnterior.effectiveAmount + entry.effectiveAmount,
         myShare: valorAnterior.myShare + entry.myShare
@@ -146,11 +147,20 @@ export class MonthEntriesComponent {
         myShare: 0
       }
     );
-    return {
+
+    let incomeSummary = Array.from(this.selectedIncomeEntries()).reduce((valorAnterior, entry, index, array) => {
+      return valorAnterior + entry.effectiveAmount;
+    }, 0);
+
+    let result: BalanceCard = {
       title: 'resumo',
-      value1: summary.effectiveAmount,
-      value2: summary.myShare
+      billEffectiveAmount: billSummary.effectiveAmount,
+      billMyShare: billSummary.myShare,
+      incomeEffectiveAmount: incomeSummary,
+      result: incomeSummary - billSummary.effectiveAmount,
+      myShareResult: incomeSummary - billSummary.myShare
     };
+    return result;
   });
 
   constructor() {
@@ -546,19 +556,31 @@ export class MonthEntriesComponent {
   // --- Multi selection ---
   enterSelectionMode() {
     const isSelectionMode = !this.selectionMode();
-    if (isSelectionMode == false)
-      this.selectedEntries.set(new Set());
+    if (isSelectionMode == false) {
+      this.selectedBillEntries.set(new Set());
+      this.selectedIncomeEntries.set(new Set());
+    }
     this.selectionMode.set(isSelectionMode);
   }
 
-  toggleSelected(entry: BillEntry): void {
-    const current = new Set(this.selectedEntries());
+  toggleSelectedBill(entry: BillEntry): void {
+    const current = new Set(this.selectedBillEntries());
     if (current.has(entry)) {
       current.delete(entry);
     } else {
       current.add(entry);
     }
-    this.selectedEntries.set(current);
+    this.selectedBillEntries.set(current);
+  }
+
+  toggleSelectedIncome(entry: IncomeEntry): void {
+    const current = new Set(this.selectedIncomeEntries());
+    if (current.has(entry)) {
+      current.delete(entry);
+    } else {
+      current.add(entry);
+    }
+    this.selectedIncomeEntries.set(current);
   }
 
   // --- Formatting helpers ---
