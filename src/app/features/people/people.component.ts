@@ -31,7 +31,7 @@ export class PeopleComponent {
   });
 
   readonly isEmpty = computed(
-    () => !this.loading() && !this.error() && this.people().length === 0,
+    () => !this.loading() && !this.error() && this.people()?.length === 0,
   );
 
   constructor() {
