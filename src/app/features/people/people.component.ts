@@ -119,6 +119,8 @@ export class PeopleComponent {
   /** Inserts a new person or replaces the edited one in the local list. */
   private upsert(person: Person): void {
     this.people.update((list) => {
+      if (!list)
+        return [person];
       const index = list.findIndex((p) => p.id === person.id);
       if (index === -1) {
         return [...list, person];
