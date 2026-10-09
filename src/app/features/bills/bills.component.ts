@@ -49,7 +49,7 @@ export class BillsComponent {
   });
 
   readonly isEmpty = computed(
-    () => !this.loading() && !this.error() && this.bills().length === 0,
+    () => !this.loading() && !this.error() && this.bills()?.length === 0,
   );
 
   constructor() {
@@ -221,6 +221,8 @@ export class BillsComponent {
   /** Inserts a new bill or replaces the edited one in the local list. */
   private upsert(bill: Bill): void {
     this.bills.update((list) => {
+      if (!list)
+        return [bill];
       const index = list.findIndex((b) => b.id === bill.id);
       if (index === -1) {
         return [...list, bill];

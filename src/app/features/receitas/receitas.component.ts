@@ -33,7 +33,7 @@ export class ReceitasComponent {
   });
 
   readonly isEmpty = computed(
-    () => !this.loading() && !this.error() && this.receitas().length === 0,
+    () => !this.loading() && !this.error() && this.receitas()?.length === 0,
   );
 
   constructor() {
@@ -131,6 +131,8 @@ export class ReceitasComponent {
   /** Inserts a new income or replaces the edited one in the local list. */
   private upsert(receita: Income): void {
     this.receitas.update((list) => {
+      if (!list)
+        return [receita];
       const index = list.findIndex((r) => r.id === receita.id);
       if (index === -1) {
         return [...list, receita];

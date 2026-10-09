@@ -119,6 +119,8 @@ export class CategoriesComponent {
   /** Inserts a new category or replaces the edited one in the local list. */
   private upsert(category: Category): void {
     this.categories.update((list) => {
+      if (!list)
+        return [category];
       const index = list.findIndex((c) => c.id === category.id);
       if (index === -1) {
         return [...list, category];
