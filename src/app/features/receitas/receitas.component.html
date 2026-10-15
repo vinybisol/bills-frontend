@@ -1,0 +1,98 @@
+<section class="screen">
+  <header>
+    <a class="back" routerLink="/settings" aria-label="Voltar para o menu">←</a>
+    <h1>Receitas</h1>
+  </header>
+
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <label class="field">
+      <span>{{ editingId() ? 'Editar receita' : 'Nova receita' }}</span>
+      <input
+        type="text"
+        formControlName="name"
+        autocomplete="off"
+        placeholder="Ex.: Salário, Freelance…"
+      />
+    </label>
+
+    @if (form.controls.name.touched && form.controls.name.invalid) {
+      <p class="error" role="alert">Informe um nome com ao menos 2 caracteres.</p>
+    }
+
+    <label class="field">
+      <span>Tipo</span>
+      <select formControlName="kind">
+        <option value="recurring">Recorrente</option>
+        <option value="one_off">Avulsa</option>
+      </select>
+    </label>
+
+    <label class="field">
+      <span>Valor previsto (R$)</span>
+      <input
+        type="number"
+        formControlName="defaultAmount"
+        min="0"
+        step="0.01"
+        placeholder="0,00"
+      />
+    </label>
+
+    @if (form.controls.defaultAmount.touched && form.controls.defaultAmount.invalid) {
+      <p class="error" role="alert">Informe um valor igual ou maior que zero.</p>
+    }
+
+    @if (actionError()) {
+      <p class="error" role="alert">{{ actionError() }}</p>
+    }
+
+    <div class="actions">
+      <button type="submit" [disabled]="saving()">
+        {{ saving() ? 'Salvando…' : editingId() ? 'Salvar' : 'Adicionar' }}
+      </button>
+      @if (editingId()) {
+        <button type="button" class="ghost" (click)="cancelEdit()">Cancelar</button>
+      }
+    </div>
+  </form>
+
+  @if (loading()) {
+    <p class="muted">Carregando receitas…</p>
+  } @else if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+    <button type="button" class="ghost" (click)="load()">Tentar de novo</button>
+  } @else if (isEmpty()) {
+    <p class="muted">Nenhuma receita ainda. Adicione a primeira acima.</p>
+  } @else {
+    <ul class="list">
+      @for (receita of receitas(); track receita.id) {
+        <li class="item">
+          <span class="info">
+            <span class="name">{{ receita.name }}</span>
+            <span class="muted">
+              {{ receita.kind === 'recurring' ? 'Recorrente' : 'Avulsa' }} ·
+              R$ {{ formatAmount(receita.defaultAmount) }}
+            </span>
+          </span>
+
+          @if (confirmingId() === receita.id) {
+            <span class="confirm">
+              <span class="muted">Desativar?</span>
+              <button type="button" class="danger" (click)="confirmDeactivate(receita.id)">
+                Sim
+              </button>
+              <button type="button" class="ghost" (click)="cancelDeactivate()">Não</button>
+            </span>
+          } @else {
+            <span class="row-actions">
+              <button type="button" class="ghost" (click)="startEdit(receita)">Editar</button>
+              <button type="button" class="ghost" (click)="askDeactivate(receita.id)">
+                Desativar
+              </button>
+            </span>
+          }
+        </li>
+      }
+    </ul>
+  }
+</section>

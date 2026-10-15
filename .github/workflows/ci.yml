@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      # The unit-test build uses the development configuration, whose fileReplacements
+      # point at the git-ignored environment.development.ts. Recreate it (placeholders
+      # only — tests mock Firebase/API, so no real values are needed).
+      - name: Seed development environment
+        run: cp src/environments/environment.development.example.ts src/environments/environment.development.ts
+
+      - name: Build
+        run: npx ng build
+
+      - name: Unit tests
+        run: npx ng test --watch=false

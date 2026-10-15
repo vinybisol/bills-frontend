@@ -1,0 +1,42 @@
+# Estrutura do Frontend
+
+App Angular mobile-first. Auth via Firebase; API .NET consome o token.
+
+## Layouts
+- **Público** (sem tab bar): landing, login, criar conta, reset de senha.
+- **Autenticado** (tab bar inferior + header com nome do usuário): todo o resto. Guard redireciona para login sem sessão.
+
+## Navegação (tab bar inferior)
+- **Dashboard** — resumo do mês; acesso à visão de ano.
+- **Lançamentos** — tela mensal (navegação ‹/›, gerar ano, pago/recebido, avulso, recalcular).
+- **A receber** — painel por pessoa + lote; acesso ao histórico por pessoa.
+- **Mais** — Categorias, Pessoas, Receitas, Contas (CRUDs) + Logout.
+
+## Rotas (reais, em `src/app/app.routes.ts`)
+```
+público:        /  (landing), /login, /register, /forgot-password
+autenticado:    /dashboard, /dashboard/year
+                /entries
+                /receivables, /receivables/history
+                /settings (menu Mais)
+                /settings/categories, /settings/people, /settings/incomes, /settings/bills
+                /settings/bills/history
+```
+Todas lazy-loaded (standalone components). Área pública com `guestGuard`; autenticada com `authGuard` dentro do `AuthShellComponent`.
+
+## Telas por etapa (referência)
+- **1** Login: landing, login, criar conta, reset. Consome `GET /me`.
+- **2** CRUDs: categorias, pessoas, receitas, contas (UX de split: 100%/50%/0%, exige pessoa se <100%).
+- **3** Lançamentos: mês+navegação; gerar ano; marcar pago/recebido+valor real (imutabilidade); avulso; recalcular.
+- **4** Dashboards mês/ano (gráfico simples, por categoria); A receber painel/lote; histórico por pessoa.
+- **5** Histórico de conta (evolução, variação, gráfico) — acessível da lista de contas.
+
+## Serviços (padrão)
+- Um service por área (`EntriesService`, `DashboardService`, `ReceivablesService`, `BillHistoryService`, CRUDs...).
+- Todos usam o interceptor de auth (token no header). Base URL no `environment`.
+
+## Princípios de UI
+- Confiar nos derivados/totais da API; não recalcular.
+- Estados loading/erro/vazio em toda tela.
+- Pago/recebido = read-only; editar exige desfazer (tratar 409).
+- Mobile-first: cards empilhados, toque confortável, gráficos responsivos.

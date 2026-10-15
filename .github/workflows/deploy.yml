@@ -1,0 +1,76 @@
+name: Deploy to Firebase Hosting
+
+on:
+  push:
+    branches: [develop]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      # Inject the real production config from repository secrets (no secrets in git).
+      # Secrets are passed as env vars and substituted with envsubst — they never get
+      # interpolated into the shell script text, avoiding quoting/injection issues.
+      - name: Generate production environment
+        env:
+          FIREBASE_API_KEY: ${{ secrets.FIREBASE_API_KEY }}
+          FIREBASE_AUTH_DOMAIN: ${{ secrets.FIREBASE_AUTH_DOMAIN }}
+          FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
+          FIREBASE_APP_ID: ${{ secrets.FIREBASE_APP_ID }}
+          API_BASE_URL: ${{ vars.API_BASE_URL }}
+        run: |
+          envsubst \
+            < src/environments/environment.template.ts \
+            > src/environments/environment.ts
+
+      - name: Build (production)
+        run: npx ng build --configuration=production
+
+      # Deploy via the Firebase CLI directly (instead of action-hosting-deploy) so we can
+      # distinguish a real failure from a known false-failure.
+      #
+      # The bug (issue #3): firebase-tools' apiv2 layer retries on a "premature close"
+      # (socket dropped before the response arrived). The first POST to create the live
+      # release already succeeded server-side, so the retry returns HTTP 400
+      # FAILED_PRECONDITION "supplied version ... is the current active version". The site
+      # IS deployed; only the retry reports an error.
+      #
+      # We swallow *only* that specific precondition message and surface every other error.
+      - name: Deploy to Firebase Hosting
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
+        run: |
+          # Service-account auth for the CLI via Application Default Credentials.
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/firebase-sa.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/firebase-sa.json"
+
+          set +e
+          out="$(npx -y firebase-tools@15 deploy \
+            --only hosting \
+            --project "$FIREBASE_PROJECT_ID" \
+            --non-interactive 2>&1)"
+          code=$?
+          set -e
+
+          echo "$out"
+          rm -f "$RUNNER_TEMP/firebase-sa.json"
+
+          if [ "$code" -ne 0 ]; then
+            if echo "$out" | grep -q "is the current active version"; then
+              echo "::warning title=Firebase deploy::Release reported as already-active (known firebase-tools retry race). The new version is live; treating as success."
+              exit 0
+            fi
+            echo "::error title=Firebase deploy::Deploy failed with a real error (exit $code)."
+            exit "$code"
+          fi

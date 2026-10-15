@@ -1,0 +1,37 @@
+import { Component, inject } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
+import { AuthService } from '../../core/auth/auth.service';
+
+/** One destination listed in the "Mais" menu. */
+interface SettingsMenuItem {
+  readonly label: string;
+  readonly link: string;
+}
+
+/**
+ * "Mais" screen: groups the 4 registry CRUDs plus logout, since they don't
+ * fit in the tab bar without cluttering it. Reached via the tab bar's "Mais"
+ * item (`/settings`).
+ */
+@Component({
+  selector: 'app-settings-menu',
+  imports: [RouterLink],
+  templateUrl: './settings-menu.component.html',
+  styleUrl: './settings-menu.component.scss',
+})
+export class SettingsMenuComponent {
+  private readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
+
+  readonly items: readonly SettingsMenuItem[] = [
+    { label: 'Categorias', link: '/settings/categories' },
+    { label: 'Pessoas', link: '/settings/people' },
+    { label: 'Receitas', link: '/settings/incomes' },
+    { label: 'Contas', link: '/settings/bills' },
+  ];
+
+  async logout(): Promise<void> {
+    await this.auth.signOut();
+    await this.router.navigate(['/login']);
+  }
+}

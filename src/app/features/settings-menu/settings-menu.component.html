@@ -1,0 +1,9 @@
+<section class="settings-menu">
+  <nav class="menu">
+    @for (item of items; track item.link) {
+      <a class="menu-item" [routerLink]="item.link">{{ item.label }}</a>
+    }
+  </nav>
+
+  <button type="button" class="logout" (click)="logout()">Sair</button>
+</section>
