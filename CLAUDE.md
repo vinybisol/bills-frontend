@@ -45,6 +45,7 @@ App web mobile-first do sistema de orçamento pessoal. Este arquivo define como 
 
 - **Todo o código deve ser escrito em inglês**: nomes de interfaces, types, variáveis, métodos, classes, arquivos e comentários de código. Textos exibidos ao usuário na UI permanecem em português.
 - Mobile-first em todas as telas (o uso principal é no celular).
+- Suporte a tema claro/escuro: cores **somente** via tokens `var(--color-*)` de `src/styles.scss` (nada de hex fixo em componentes). Ver `docs/estrutura.md#tema-claroescuro`.
 - Estado de autenticação gerenciado via Firebase; rotas protegidas por guard.
 - Chamadas à API sempre com o token Firebase no header (interceptor).
 - Componentes pequenos e testáveis; lógica de dados em serviços (um service por área, base URL no `environment`).
