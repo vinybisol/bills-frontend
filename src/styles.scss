@@ -1,17 +1,70 @@
 /* Global, mobile-first base styles for Orçamento Pessoal */
 
+/*
+ * Theme tokens. Light is the default; dark is applied by ThemeService through
+ * `data-theme="dark"` on <html>. Components must only use these variables
+ * (never hardcoded colors) so both themes stay consistent.
+ * `--color-primary-contrast` is the text color on any filled accent background
+ * (primary, info, success, danger).
+ */
 :root {
+  color-scheme: light;
   --color-bg: #f8fafc;
   --color-surface: #ffffff;
+  --color-surface-alt: #f1f5f9;
   --color-text: #0f172a;
   --color-muted: #64748b;
   --color-primary: #0f766e;
   --color-primary-contrast: #ffffff;
   --color-danger: #dc2626;
+  --color-danger-hover: #b91c1c;
+  --color-danger-soft: #fee2e2;
   --color-warning: #b45309;
+  --color-warning-soft: #fef3c7;
+  --color-success: #1a6b3a;
+  --color-success-hover: #15562e;
+  --color-success-border: #2ecc71;
+  --color-success-soft: #d1fae5;
+  --color-info: #1a5fb4;
+  --color-info-hover: #1446a0;
+  --color-info-soft: #eff6ff;
+  --color-accent: #7c3aed;
+  --color-accent-soft: #f5f3ff;
   --color-border: #e2e8f0;
+  --color-skeleton: #f0f0f0;
+  --color-skeleton-highlight: #e8e8e8;
+  --color-overlay: rgba(0, 0, 0, 0.45);
   --radius: 12px;
   --space: 16px;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-bg: #0b1120;
+  --color-surface: #111827;
+  --color-surface-alt: #1e293b;
+  --color-text: #e2e8f0;
+  --color-muted: #94a3b8;
+  --color-primary: #2dd4bf;
+  --color-primary-contrast: #0b1120;
+  --color-danger: #f87171;
+  --color-danger-hover: #fca5a5;
+  --color-danger-soft: #3f1d1d;
+  --color-warning: #fbbf24;
+  --color-warning-soft: #3d2e0a;
+  --color-success: #4ade80;
+  --color-success-hover: #86efac;
+  --color-success-border: #22c55e;
+  --color-success-soft: #14321f;
+  --color-info: #60a5fa;
+  --color-info-hover: #93c5fd;
+  --color-info-soft: #172554;
+  --color-accent: #a78bfa;
+  --color-accent-soft: #2e1065;
+  --color-border: #334155;
+  --color-skeleton: #1e293b;
+  --color-skeleton-highlight: #273449;
+  --color-overlay: rgba(0, 0, 0, 0.65);
 }
 
 * {

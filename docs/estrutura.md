@@ -10,7 +10,7 @@ App Angular mobile-first. Auth via Firebase; API .NET consome o token.
 - **Dashboard** — resumo do mês; acesso à visão de ano.
 - **Lançamentos** — tela mensal (navegação ‹/›, gerar ano, pago/recebido, avulso, recalcular).
 - **A receber** — painel por pessoa + lote; acesso ao histórico por pessoa.
-- **Mais** — Categorias, Pessoas, Receitas, Contas (CRUDs), Compartilhamento (links de acesso) + Logout.
+- **Mais** — Categorias, Pessoas, Receitas, Contas (CRUDs), Compartilhamento (links de acesso), seletor de Tema (Claro/Escuro/Sistema) + Logout.
 
 ## Rotas (reais, em `src/app/app.routes.ts`)
 ```
@@ -42,3 +42,10 @@ Todas lazy-loaded (standalone components). Área pública com `guestGuard`; aute
 - Estados loading/erro/vazio em toda tela.
 - Pago/recebido = read-only; editar exige desfazer (tratar 409).
 - Mobile-first: cards empilhados, toque confortável, gráficos responsivos.
+
+## Tema (claro/escuro)
+- `ThemeService` (`src/app/core/theme/theme.service.ts`) guarda a preferência (`light` | `dark` | `system`) no `localStorage` (chave `theme-preference`; padrão `system`, que segue o `prefers-color-scheme` do SO e reage a mudanças).
+- O tema aplicado vira o atributo `data-theme="light|dark"` no `<html>` e atualiza a `meta[name="theme-color"]`. Um script inline no `index.html` aplica o tema salvo antes do Angular subir (evita “flash” claro); o service é instanciado via `provideAppInitializer`.
+- Cores são **tokens CSS** em `src/styles.scss` (`:root` = claro, `:root[data-theme='dark']` = escuro): `--color-bg`, `--color-surface`, `--color-surface-alt`, `--color-text`, `--color-muted`, `--color-border`, `--color-primary`, `--color-primary-contrast` (texto sobre qualquer fundo de destaque), `--color-danger|warning|success|info|accent` com variantes `-soft`/`-hover`, `--color-skeleton*`, `--color-overlay`.
+- **Regra:** componentes não usam cores fixas (hex/rgb) — sempre `var(--color-*)`. Nova cor = novo token nos dois temas.
+- O seletor fica na tela **Mais** (`/settings`).
