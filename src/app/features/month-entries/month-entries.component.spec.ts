@@ -308,7 +308,7 @@ describe('MonthEntriesComponent', () => {
       (fixture.nativeElement as HTMLElement).querySelectorAll('.summary-balance .summary-value'),
     );
     const piorCaso = values.find((el) => el.textContent?.includes('1.250,00'));
-    expect((piorCaso as HTMLElement)?.style.color).toBe('rgb(180, 83, 9)');
+    expect(piorCaso?.classList.contains('warning')).toBe(true);
     expect(piorCaso?.classList.contains('negative')).toBe(false);
   });
 
