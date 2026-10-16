@@ -1,0 +1,84 @@
+<section class="screen">
+    <header>
+        <a class="back" routerLink="/settings" aria-label="Voltar para o menu">←</a>
+        <h1>Compartilhamento</h1>
+    </header>
+
+
+    <label class="field">
+        <span>Pessoa</span>
+        <select [value]="selectPerson()" (change)="onPersonChange($event)">
+            @for (person of people(); track person.id) {
+            <option [value]="person.id">{{person.name}}</option>
+            }
+        </select>
+    </label>
+
+    @if(this.validSelectPersonId()){
+    <div>
+        <p>Expiração</p>
+        <span>Escolha uma data para expiração do token</span>
+        <br />
+        <span>ou deixe em branco para nunca expirar</span>
+        <input type="datetime-local" [formControl]="expiresAt" />
+    </div>
+    <div class="actions">
+        <button type="submit" (click)="onSave()" [disabled]="!canAdd()">
+            {{ listPersons.isLoading() ? 'Salvando…' : 'Adicionar' }}
+        </button>
+    </div>
+    <p class="error" role="alert">{{ errorMessage() }}</p>
+    }
+
+
+    @if (listPersonsAccessLink.isLoading()) {
+    <p class="muted">Carregando pessoas…</p>
+    } @else if (listPersonsAccessLink.error()) {
+    <p class="error" role="alert">{{ listPersonsAccessLink.error()?.message }}</p>
+    <button type="button" class="ghost" (click)="listPersonsAccessLink.reload()">Tentar de novo</button>
+    } @else if (!listPersonsAccessLink.hasValue()) {
+    <p class="muted">Nenhuma pessoa ainda. Adicione a primeira acima.</p>
+    } @else {
+    <ul class="list">
+        @for (personsAccessLink of listPersonsAccessLink.value(); track personsAccessLink.id) {
+        <li class="item">
+            <span class="name">{{ personsAccessLink.personName }}</span>
+            @if(!personsAccessLink.isRevoked){
+            @if(personsAccessLink.expiresAt){
+            <span class="muted">Expira:</span>
+            <span class="name">{{ personsAccessLink.expiresAt | date: 'short' }}</span>
+            }@else{
+            <span class="muted">Sem data</span>
+            }
+            }
+            <span class="row-actions">
+                <button type="submit" class="ghost" (click)="onRevoke(personsAccessLink.id)"
+                    [disabled]="personsAccessLink.isRevoked">
+                    {{personsAccessLink.isRevoked ? 'Revogado' : 'Revogar'}}
+                </button>
+            </span>
+        </li>
+        }
+    </ul>
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</section>

@@ -120,6 +120,14 @@ export const routes: Routes = [
             (m) => m.BillHistoryComponent,
           ),
       },
+      {
+        path: 'settings/receivables/shared',
+        data: { title: 'Compartilhamento de conta a receber' },
+        loadComponent: () =>
+          import('./features/shared-receivables-component/shared-receivables-component').then(
+            (m) => m.SharedReceivablesComponent,
+          ),
+      },
     ],
   },
 

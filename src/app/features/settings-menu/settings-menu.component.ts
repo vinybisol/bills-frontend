@@ -28,6 +28,7 @@ export class SettingsMenuComponent {
     { label: 'Pessoas', link: '/settings/people' },
     { label: 'Receitas', link: '/settings/incomes' },
     { label: 'Contas', link: '/settings/bills' },
+    { label: 'Compartilhamento de recebiveis', link: '/settings/receivables/shared' }
   ];
 
   async logout(): Promise<void> {
