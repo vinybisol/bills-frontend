@@ -9,7 +9,7 @@ interface SettingsMenuItem {
 }
 
 /**
- * "Mais" screen: groups the 4 registry CRUDs plus logout, since they don't
+ * "Mais" screen: groups the 4 registry CRUDs, access-link sharing and logout, since they don't
  * fit in the tab bar without cluttering it. Reached via the tab bar's "Mais"
  * item (`/settings`).
  */
@@ -28,6 +28,7 @@ export class SettingsMenuComponent {
     { label: 'Pessoas', link: '/settings/people' },
     { label: 'Receitas', link: '/settings/incomes' },
     { label: 'Contas', link: '/settings/bills' },
+    { label: 'Compartilhamento', link: '/settings/receivables/shared' },
   ];
 
   async logout(): Promise<void> {

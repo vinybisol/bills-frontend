@@ -23,12 +23,12 @@ describe('SettingsMenuComponent', () => {
     authMock = { signOut: vi.fn(() => Promise.resolve()) };
   });
 
-  it('lists the 4 registries as links to their /settings/* routes', () => {
+  it('lists the registries and sharing as links to their /settings/* routes', () => {
     const fixture = createComponent();
     const links = Array.from(
       (fixture.nativeElement as HTMLElement).querySelectorAll('a.menu-item'),
     ).map((el) => el.textContent);
-    expect(links).toEqual(['Categorias', 'Pessoas', 'Receitas', 'Contas']);
+    expect(links).toEqual(['Categorias', 'Pessoas', 'Receitas', 'Contas', 'Compartilhamento']);
 
     const component = fixture.componentInstance;
     expect(component.items.map((i) => i.link)).toEqual([
@@ -36,6 +36,7 @@ describe('SettingsMenuComponent', () => {
       '/settings/people',
       '/settings/incomes',
       '/settings/bills',
+      '/settings/receivables/shared',
     ]);
   });
 

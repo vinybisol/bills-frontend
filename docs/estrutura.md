@@ -10,7 +10,7 @@ App Angular mobile-first. Auth via Firebase; API .NET consome o token.
 - **Dashboard** — resumo do mês; acesso à visão de ano.
 - **Lançamentos** — tela mensal (navegação ‹/›, gerar ano, pago/recebido, avulso, recalcular).
 - **A receber** — painel por pessoa + lote; acesso ao histórico por pessoa.
-- **Mais** — Categorias, Pessoas, Receitas, Contas (CRUDs) + Logout.
+- **Mais** — Categorias, Pessoas, Receitas, Contas (CRUDs), Compartilhamento (links de acesso) + Logout.
 
 ## Rotas (reais, em `src/app/app.routes.ts`)
 ```
@@ -21,6 +21,7 @@ autenticado:    /dashboard, /dashboard/year
                 /settings (menu Mais)
                 /settings/categories, /settings/people, /settings/incomes, /settings/bills
                 /settings/bills/history
+                /settings/receivables/shared (Compartilhamento)
 ```
 Todas lazy-loaded (standalone components). Área pública com `guestGuard`; autenticada com `authGuard` dentro do `AuthShellComponent`.
 
@@ -30,9 +31,10 @@ Todas lazy-loaded (standalone components). Área pública com `guestGuard`; aute
 - **3** Lançamentos: mês+navegação; gerar ano; marcar pago/recebido+valor real (imutabilidade); avulso; recalcular.
 - **4** Dashboards mês/ano (gráfico simples, por categoria); A receber painel/lote; histórico por pessoa.
 - **5** Histórico de conta (evolução, variação, gráfico) — acessível da lista de contas.
+- **6** Compartilhamento (`SharedReceivablesComponent`): gera link de acesso somente leitura para uma pessoa ver o que deve (expiração opcional), lista os links (com `personName` vindo da API) e revoga com confirmação. O token só é exibido uma vez, logo após a criação (botão Copiar).
 
 ## Serviços (padrão)
-- Um service por área (`EntriesService`, `DashboardService`, `ReceivablesService`, `BillHistoryService`, CRUDs...).
+- Um service por área (`EntriesService`, `DashboardService`, `ReceivablesService`, `BillHistoryService`, `SharedReceivablesService`, CRUDs...).
 - Todos usam o interceptor de auth (token no header). Base URL no `environment`.
 
 ## Princípios de UI

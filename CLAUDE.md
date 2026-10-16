@@ -61,7 +61,7 @@ App web mobile-first do sistema de orçamento pessoal. Este arquivo define como 
 ## Estrutura de navegação
 
 - Público (sem tab bar): landing (`/`), `/login`, `/register`, `/forgot-password`.
-- Autenticado (tab bar + header): Dashboard, Lançamentos, A receber, e **Mais** (`/settings`, agrupa os 4 CRUDs + logout).
+- Autenticado (tab bar + header): Dashboard, Lançamentos, A receber, e **Mais** (`/settings`, agrupa os 4 CRUDs, Compartilhamento + logout).
 
 ## Contexto de domínio (resumo)
 
