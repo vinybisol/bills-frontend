@@ -1,0 +1,110 @@
+<section class="screen">
+  <header>
+    <a class="back" routerLink="/settings" aria-label="Voltar para o menu">←</a>
+    <h1>Compartilhamento</h1>
+  </header>
+
+  <p class="muted intro">
+    Gere um link de acesso para a pessoa ver, somente leitura, o que ela te deve.
+  </p>
+
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <label class="field">
+      <span>Pessoa</span>
+      <select formControlName="personId">
+        <option value="" disabled>Selecione…</option>
+        @for (person of people(); track person.id) {
+          <option [value]="person.id">{{ person.name }}</option>
+        }
+      </select>
+    </label>
+
+    @if (form.controls.personId.touched && form.controls.personId.invalid) {
+      <p class="error" role="alert">Selecione uma pessoa.</p>
+    }
+
+    <label class="field">
+      <span>Expira em (opcional)</span>
+      <input type="datetime-local" formControlName="expiresAt" />
+      <small class="hint">Deixe em branco para o link nunca expirar.</small>
+    </label>
+
+    @if (actionError()) {
+      <p class="error" role="alert">{{ actionError() }}</p>
+    }
+
+    <div class="actions">
+      <button type="submit" [disabled]="saving()">
+        {{ saving() ? 'Gerando…' : 'Gerar link' }}
+      </button>
+    </div>
+  </form>
+
+  @if (createdToken(); as token) {
+    <div class="token-card" role="status">
+      <p class="token-title">Link gerado!</p>
+      <p class="muted">Copie o código e envie para a pessoa. Ele não será exibido novamente.</p>
+      <input class="token" type="text" readonly [value]="token" aria-label="Código de acesso" />
+      <div class="actions">
+        <button type="button" class="primary" (click)="copyToken()">
+          {{ copied() ? 'Copiado!' : 'Copiar' }}
+        </button>
+        <button type="button" class="ghost" (click)="dismissToken()">Fechar</button>
+      </div>
+    </div>
+  }
+
+  @if (loading()) {
+    <p class="muted">Carregando compartilhamentos…</p>
+  } @else if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+    <button type="button" class="ghost" (click)="load()">Tentar de novo</button>
+  } @else if (isEmpty()) {
+    <p class="muted">Nenhum link ainda. Gere o primeiro acima.</p>
+  } @else {
+    <ul class="list">
+      @for (link of links(); track link.id) {
+        <li class="item" [class.revoked]="link.revokeAt">
+          <span class="info">
+            <span class="name">{{ link.personName }}</span>
+            @if (link.revokeAt) {
+              <span class="muted small">Revogado em {{ link.revokeAt | date: 'dd/MM/yyyy HH:mm' }}</span>
+            } @else if (link.expiresAt) {
+              <span class="muted small">Expira em {{ link.expiresAt | date: 'dd/MM/yyyy HH:mm' }}</span>
+            } @else {
+              <span class="muted small">Sem expiração</span>
+            }
+          </span>
+
+          @if (link.revokeAt) {
+            <span class="badge">Revogado</span>
+          } @else if (confirmingId() === link.id) {
+            <span class="confirm">
+              <span class="muted">Revogar?</span>
+              <button
+                type="button"
+                class="danger"
+                [disabled]="revokingId() === link.id"
+                (click)="confirmRevoke(link.id)"
+              >
+                {{ revokingId() === link.id ? 'Revogando…' : 'Sim' }}
+              </button>
+              <button
+                type="button"
+                class="ghost"
+                [disabled]="revokingId() === link.id"
+                (click)="cancelRevoke()"
+              >
+                Não
+              </button>
+            </span>
+          } @else {
+            <span class="row-actions">
+              <button type="button" class="ghost" (click)="askRevoke(link.id)">Revogar</button>
+            </span>
+          }
+        </li>
+      }
+    </ul>
+  }
+</section>

@@ -33,6 +33,11 @@ Todos os endpoints vivem sob o prefixo **`/api/v1`** (base URL centralizada em `
 - `POST /api/v1/receivables/{entryId}/mark` {receivedDate?} · `/unmark` · `POST /api/v1/receivables/mark-batch` {entryIds,receivedDate?}.
 - `GET /api/v1/receivables/history?personId=&status=&...` → {totals, items}.
 
+## Links de acesso (Compartilhamento)
+- `GET /api/v1/persons/access-links` → [{id, personName, expiresAt, revokeAt}] (204 quando vazio → tratado como lista vazia).
+- `POST /api/v1/persons/access-links` {personId, expiresAt?} → {token}. `expiresAt` null = nunca expira. O `token` só vem nesta resposta. 400 expiração no passado; 404 pessoa inexistente/inativa; 409 pessoa já tem link.
+- `PUT /api/v1/persons/access-links/{id}/revoke` → 204 (idempotente).
+
 ## Histórico de conta
 - `GET /api/v1/bills/{billId}/history?...` → {header, summary, items(com variation)}.
 

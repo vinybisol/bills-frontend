@@ -122,9 +122,9 @@ export const routes: Routes = [
       },
       {
         path: 'settings/receivables/shared',
-        data: { title: 'Compartilhamento de conta a receber' },
+        data: { title: 'Compartilhamento' },
         loadComponent: () =>
-          import('./features/shared-receivables-component/shared-receivables-component').then(
+          import('./features/shared-receivables/shared-receivables.component').then(
             (m) => m.SharedReceivablesComponent,
           ),
       },
