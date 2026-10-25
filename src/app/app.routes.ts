@@ -124,8 +124,8 @@ export const routes: Routes = [
         path: 'settings/receivables/shared',
         data: { title: 'Compartilhamento' },
         loadComponent: () =>
-          import('./features/shared-receivables/shared-receivables.component').then(
-            (m) => m.SharedReceivablesComponent,
+          import('./features/shared-link/shared-link.component').then(
+            (m) => m.SharedLinkComponent,
           ),
       },
     ],
