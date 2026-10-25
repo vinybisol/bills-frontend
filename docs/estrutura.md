@@ -31,10 +31,10 @@ Todas lazy-loaded (standalone components). Área pública com `guestGuard`; aute
 - **3** Lançamentos: mês+navegação; gerar ano; marcar pago/recebido+valor real (imutabilidade); avulso; recalcular.
 - **4** Dashboards mês/ano (gráfico simples, por categoria); A receber painel/lote; histórico por pessoa.
 - **5** Histórico de conta (evolução, variação, gráfico) — acessível da lista de contas.
-- **6** Compartilhamento (`SharedReceivablesComponent`): gera link de acesso somente leitura para uma pessoa ver o que deve (expiração opcional), lista os links (com `personName` vindo da API) e revoga com confirmação. O token só é exibido uma vez, logo após a criação (botão Copiar).
+- **6** Compartilhamento (`SharedLinkComponent`): gera link de acesso somente leitura para uma pessoa ver o que deve (expiração opcional), lista os links (com `personName` vindo da API) e revoga com confirmação. O token só é exibido uma vez, logo após a criação (botão Copiar).
 
 ## Serviços (padrão)
-- Um service por área (`EntriesService`, `DashboardService`, `ReceivablesService`, `BillHistoryService`, `SharedReceivablesService`, CRUDs...).
+- Um service por área (`EntriesService`, `DashboardService`, `ReceivablesService`, `BillHistoryService`, `SharedLinkService`, CRUDs...).
 - Todos usam o interceptor de auth (token no header). Base URL no `environment`.
 
 ## Princípios de UI

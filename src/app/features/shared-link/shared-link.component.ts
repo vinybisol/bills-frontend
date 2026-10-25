@@ -6,9 +6,9 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { PeopleService, type Person } from '../../core/api/people.service';
 import {
-  SharedReceivablesService,
+  SharedLinkService,
   type PersonAccessLink,
-} from '../../core/api/shared-receivables.service';
+} from '../../core/api/shared-link.service';
 
 /**
  * "Compartilhamento" screen (`/settings/receivables/shared`): creates read-only
@@ -18,11 +18,11 @@ import {
 @Component({
   selector: 'app-shared-receivables',
   imports: [ReactiveFormsModule, RouterLink, DatePipe],
-  templateUrl: './shared-receivables.component.html',
-  styleUrl: './shared-receivables.component.scss',
+  templateUrl: './shared-link.component.html',
+  styleUrl: './shared-link.component.scss',
 })
-export class SharedReceivablesComponent {
-  private readonly service = inject(SharedReceivablesService);
+export class SharedLinkComponent {
+  private readonly service = inject(SharedLinkService);
   private readonly peopleService = inject(PeopleService);
   private readonly fb = inject(FormBuilder);
 

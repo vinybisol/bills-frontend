@@ -2,20 +2,20 @@ import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import {
-  SharedReceivablesService,
+  SharedLinkService,
   type CreatedPersonAccessLink,
   type PersonAccessLink,
-} from './shared-receivables.service';
+} from './shared-link.service';
 
-describe('SharedReceivablesService', () => {
-  let service: SharedReceivablesService;
+describe('SharedLinkService', () => {
+  let service: SharedLinkService;
   let httpMock: HttpTestingController;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [provideHttpClient(), provideHttpClientTesting()],
     });
-    service = TestBed.inject(SharedReceivablesService);
+    service = TestBed.inject(SharedLinkService);
     httpMock = TestBed.inject(HttpTestingController);
   });
 
