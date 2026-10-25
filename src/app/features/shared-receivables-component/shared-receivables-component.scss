@@ -1,0 +1,92 @@
+.page {
+    padding: 1rem;
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+.muted {
+    color: var(--color-muted);
+}
+
+.error {
+    color: var(--color-danger);
+    text-wrap-mode: wrap;
+}
+
+.error-state,
+.empty-state {
+    text-align: center;
+    padding: 2rem 1rem;
+}
+
+.retry-btn {
+    background: var(--color-primary);
+    color: var(--color-primary-contrast);
+    border: none;
+    border-radius: var(--radius);
+    padding: 0.625rem 1.25rem;
+    margin-top: 0.5rem;
+}
+
+.person-card {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    padding: 1rem;
+    margin-bottom: 1rem;
+}
+
+.person-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.5rem;
+}
+
+.person-name {
+    font-weight: 700;
+    font-size: 1.05rem;
+}
+
+.person-totals {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    margin-bottom: 0.75rem;
+}
+
+.pendente-value {
+    font-weight: 700;
+    font-size: 1.1rem;
+}
+
+.support-value {
+    color: var(--color-muted);
+    font-size: 0.9rem;
+}
+
+.item-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.6rem 0;
+    border-top: 1px solid var(--color-border);
+}
+
+.item-status {
+    font-size: 0.8rem;
+    color: var(--color-muted);
+
+    &.received {
+        color: var(--color-primary);
+        font-weight: 600;
+    }
+}
+
+.item-name {
+    flex: 1;
+}
+
+.item-amount {
+    color: var(--color-muted);
+}

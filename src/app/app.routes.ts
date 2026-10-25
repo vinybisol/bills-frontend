@@ -32,6 +32,14 @@ export const routes: Routes = [
         (m) => m.ForgotPasswordComponent,
       ),
   },
+  {
+    path: 'shared/receivables/:token',
+    canActivate: [guestGuard],
+    loadComponent: () =>
+      import('./features/shared-receivables-component/shared-receivables-component').then(
+        (m) => m.SharedReceivablesComponent,
+      ),
+  },
 
   // Authenticated area — AuthShellComponent wraps every screen below with the
   // header (screen title + user name) and the bottom tab bar.
