@@ -1,38 +1,22 @@
-import { HttpClient } from '@angular/common/http';
-import { inject, Service } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { type Observable } from 'rxjs';
 import { API_V1_BASE_URL } from './api-base-url';
-import { Observable } from 'rxjs';
+import type { ReceivablesMonth } from './receivables.service';
 
-/** Full receivables-by-month response. */
-export interface SharedReceivablesMonth {
-    year: number;
-    month: number;
-    byPerson: SharedReceivablePerson[];
-    totalPendenteGeral: number;
-}
-/** Aggregated receivable totals and items for one person, in a given month. */
-export interface SharedReceivablePerson {
-    personId: string;
-    name: string;
-    totalDevido: number;
-    jaRecebido: number;
-    pendente: number;
-    items: SharedReceivableItem[];
-}
-/** A single receivable item (a bill's receivable share owed by a person, in a given month). */
-export interface SharedReceivableItem {
-    entryId: string;
-    bill: string;
-    receivable: number;
-    received: boolean;
-}
-
-@Service()
+/**
+ * Read-only receivables of the current month for the person a shared link points to.
+ *
+ * Contract (anonymous, no Firebase token required):
+ * - `GET /api/v1/bills/shared?token=` → 200 {@link ReceivablesMonth} restricted to the link's person;
+ *   400 malformed/invalid token, 403 expired or revoked link, 404 unknown link.
+ */
+@Injectable({ providedIn: 'root' })
 export class SharedReceivablesService {
-    private readonly http = inject(HttpClient);
-    private readonly baseUrl = `${API_V1_BASE_URL}/bills/shared?token=`;
+  private readonly http = inject(HttpClient);
+  private readonly baseUrl = `${API_V1_BASE_URL}/bills/shared`;
 
-    getByToken(token: string): Observable<SharedReceivablesMonth> {
-        return this.http.get<SharedReceivablesMonth>(`${this.baseUrl}${token}`)
-    }
+  getByToken(token: string): Observable<ReceivablesMonth> {
+    return this.http.get<ReceivablesMonth>(this.baseUrl, { params: new HttpParams().set('token', token) });
+  }
 }

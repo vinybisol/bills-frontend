@@ -1,40 +1,44 @@
-<div class="page">
-    <button routerLink="/home" class="retry-btn">Voltar</button>
-    @if (receivebles.isLoading()) {
-    <p class="muted">Carregando recebíveis…</p>
-    } @else if (receivebles.error()) {
+<main class="page">
+  @if (receivables.isLoading()) {
+    <p class="muted">Carregando pendências…</p>
+  } @else if (errorMessage(); as message) {
     <div class="error-state">
-        <p class="error" role="alert">Falha ao buscar os dados!</p>
-        <button class="retry-btn" (click)="receivebles.reload()">Tentar novamente</button>
+      <p class="error" role="alert">{{ message }}</p>
+      @if (canRetry()) {
+        <button type="button" class="retry-btn" (click)="reload()">Tentar novamente</button>
+      }
     </div>
-    } @else if (byPerson().length === 0) {
-    <div class="empty-state">
-        <p class="empty-msg">Você não deve no mês atual</p>
-    </div>
-    } @else {
+  } @else {
+    <h1 class="title">
+      Pendências de {{ referenceMonth() | date: 'MMMM/yyyy' }}
+    </h1>
+
     @for (person of byPerson(); track person.personId) {
-    <section class="person-card">
+      <section class="person-card">
         <div class="person-header">
-            <span class="person-name">Exibindo dados de {{ person.name }}</span>
+          <span class="person-name">{{ person.name }}</span>
         </div>
 
         <div class="person-totals">
-            <span class="pendente-value">Pendente: R$ {{ formatAmount(person.pendente) }}</span>
-            <span class="support-value">Devido: R$ {{ formatAmount(person.totalDevido) }}</span>
-            <span class="support-value">Já recebido: R$ {{ formatAmount(person.jaRecebido) }}</span>
+          <span class="pendente-value">Pendente: R$ {{ formatAmount(person.pendente) }}</span>
+          <span class="support-value">Devido: R$ {{ formatAmount(person.totalDevido) }}</span>
+          <span class="support-value">Já pago: R$ {{ formatAmount(person.jaRecebido) }}</span>
         </div>
 
-        <!-- Regular per-item toggle mode -->
         @for (item of person.items; track item.entryId) {
-        <div class="item-row">
+          <div class="item-row">
             <span class="item-name">{{ item.bill }}</span>
             <span class="item-amount">R$ {{ formatAmount(item.receivable) }}</span>
             <span class="item-status" [class.received]="item.received">
-                {{ item.received ? 'Recebido' : 'Pendente' }}
+              {{ item.received ? 'Pago' : 'Pendente' }}
             </span>
-        </div>
+          </div>
         }
-    </section>
+      </section>
+    } @empty {
+      <div class="empty-state">
+        <p class="empty-msg">Nenhuma pendência neste mês.</p>
+      </div>
     }
-    }
-</div>
+  }
+</main>

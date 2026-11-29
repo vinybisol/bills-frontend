@@ -1,6 +1,6 @@
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { DatePipe } from '@angular/common';
+import { DatePipe, DOCUMENT } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -25,6 +25,7 @@ export class SharedLinkComponent {
   private readonly service = inject(SharedLinkService);
   private readonly peopleService = inject(PeopleService);
   private readonly fb = inject(FormBuilder);
+  private readonly document = inject(DOCUMENT);
 
   private readonly peopleResource = rxResource({ stream: () => this.peopleService.list() });
   private readonly linksResource = rxResource({ stream: () => this.service.list() });
@@ -53,6 +54,12 @@ export class SharedLinkComponent {
   /** One-time token returned by the API after creating a link. */
   readonly createdToken = signal<string | null>(null);
   readonly copied = signal(false);
+
+  /** Public URL (`/shared/receivables/:token`) to send to the person. */
+  readonly createdLink = computed(() => {
+    const token = this.createdToken();
+    return token ? `${this.document.location.origin}/shared/receivables/${encodeURIComponent(token)}` : null;
+  });
 
   /** Id of the link awaiting revoke confirmation, if any. */
   readonly confirmingId = signal<number | null>(null);
@@ -119,16 +126,16 @@ export class SharedLinkComponent {
       });
   }
 
-  async copyToken(): Promise<void> {
-    const token = this.createdToken();
-    if (!token) {
+  async copyLink(): Promise<void> {
+    const link = this.createdLink();
+    if (!link) {
       return;
     }
     try {
-      await navigator.clipboard.writeText(token);
+      await navigator.clipboard.writeText(link);
       this.copied.set(true);
     } catch {
-      this.actionError.set('Não foi possível copiar. Selecione o código e copie manualmente.');
+      this.actionError.set('Não foi possível copiar. Selecione o link e copie manualmente.');
     }
   }
 
