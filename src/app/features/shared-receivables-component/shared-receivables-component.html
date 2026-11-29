@@ -1,0 +1,44 @@
+<main class="page">
+  @if (receivables.isLoading()) {
+    <p class="muted">Carregando pendências…</p>
+  } @else if (errorMessage(); as message) {
+    <div class="error-state">
+      <p class="error" role="alert">{{ message }}</p>
+      @if (canRetry()) {
+        <button type="button" class="retry-btn" (click)="reload()">Tentar novamente</button>
+      }
+    </div>
+  } @else {
+    <h1 class="title">
+      Pendências de {{ referenceMonth() | date: 'MMMM/yyyy' }}
+    </h1>
+
+    @for (person of byPerson(); track person.personId) {
+      <section class="person-card">
+        <div class="person-header">
+          <span class="person-name">{{ person.name }}</span>
+        </div>
+
+        <div class="person-totals">
+          <span class="pendente-value">Pendente: R$ {{ formatAmount(person.pendente) }}</span>
+          <span class="support-value">Devido: R$ {{ formatAmount(person.totalDevido) }}</span>
+          <span class="support-value">Já pago: R$ {{ formatAmount(person.jaRecebido) }}</span>
+        </div>
+
+        @for (item of person.items; track item.entryId) {
+          <div class="item-row">
+            <span class="item-name">{{ item.bill }}</span>
+            <span class="item-amount">R$ {{ formatAmount(item.receivable) }}</span>
+            <span class="item-status" [class.received]="item.received">
+              {{ item.received ? 'Pago' : 'Pendente' }}
+            </span>
+          </div>
+        }
+      </section>
+    } @empty {
+      <div class="empty-state">
+        <p class="empty-msg">Nenhuma pendência neste mês.</p>
+      </div>
+    }
+  }
+</main>

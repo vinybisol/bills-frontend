@@ -171,15 +171,22 @@ describe('SharedLinkComponent', () => {
     expect(component.createdToken()).toBeNull();
   });
 
-  it('copies the token to the clipboard', async () => {
+  it('builds the public link from the token', async () => {
+    const component = await createComponent();
+    component.createdToken.set('tok-123');
+
+    expect(component.createdLink()).toBe(`${location.origin}/shared/receivables/tok-123`);
+  });
+
+  it('copies the link to the clipboard', async () => {
     const writeText = vi.fn(() => Promise.resolve());
     stubClipboard(writeText);
     const component = await createComponent();
     component.createdToken.set('tok-123');
 
-    await component.copyToken();
+    await component.copyLink();
 
-    expect(writeText).toHaveBeenCalledWith('tok-123');
+    expect(writeText).toHaveBeenCalledWith(`${location.origin}/shared/receivables/tok-123`);
     expect(component.copied()).toBe(true);
   });
 
@@ -188,7 +195,7 @@ describe('SharedLinkComponent', () => {
     const component = await createComponent();
     component.createdToken.set('tok-123');
 
-    await component.copyToken();
+    await component.copyLink();
 
     expect(component.copied()).toBe(false);
     expect(component.actionError()).toContain('Não foi possível copiar');
