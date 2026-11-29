@@ -32,6 +32,15 @@ export const routes: Routes = [
         (m) => m.ForgotPasswordComponent,
       ),
   },
+  // Public read-only page opened from a shared link. No guard: it must work whether
+  // or not the visitor (or the owner) is signed in.
+  {
+    path: 'shared/receivables/:token',
+    loadComponent: () =>
+      import('./features/shared-receivables-component/shared-receivables-component').then(
+        (m) => m.SharedReceivablesComponent,
+      ),
+  },
 
   // Authenticated area — AuthShellComponent wraps every screen below with the
   // header (screen title + user name) and the bottom tab bar.
@@ -124,8 +133,8 @@ export const routes: Routes = [
         path: 'settings/receivables/shared',
         data: { title: 'Compartilhamento' },
         loadComponent: () =>
-          import('./features/shared-receivables/shared-receivables.component').then(
-            (m) => m.SharedReceivablesComponent,
+          import('./features/shared-link/shared-link.component').then(
+            (m) => m.SharedLinkComponent,
           ),
       },
     ],

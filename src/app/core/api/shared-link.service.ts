@@ -31,7 +31,7 @@ export interface CreatedPersonAccessLink {
  * - `PUT  /api/v1/persons/access-links/:id/revoke`  → 204
  */
 @Injectable({ providedIn: 'root' })
-export class SharedReceivablesService {
+export class SharedLinkService {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = `${API_V1_BASE_URL}/persons/access-links`;
 

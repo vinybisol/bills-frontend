@@ -40,13 +40,13 @@
     </div>
   </form>
 
-  @if (createdToken(); as token) {
+  @if (createdLink(); as link) {
     <div class="token-card" role="status">
       <p class="token-title">Link gerado!</p>
-      <p class="muted">Copie o código e envie para a pessoa. Ele não será exibido novamente.</p>
-      <input class="token" type="text" readonly [value]="token" aria-label="Código de acesso" />
+      <p class="muted">Copie o link e envie para a pessoa. Ele não será exibido novamente.</p>
+      <input class="token" type="text" readonly [value]="link" aria-label="Link de acesso" />
       <div class="actions">
-        <button type="button" class="primary" (click)="copyToken()">
+        <button type="button" class="primary" (click)="copyLink()">
           {{ copied() ? 'Copiado!' : 'Copiar' }}
         </button>
         <button type="button" class="ghost" (click)="dismissToken()">Fechar</button>

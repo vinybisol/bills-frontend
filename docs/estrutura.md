@@ -3,7 +3,7 @@
 App Angular mobile-first. Auth via Firebase; API .NET consome o token.
 
 ## Layouts
-- **Público** (sem tab bar): landing, login, criar conta, reset de senha.
+- **Público** (sem tab bar): landing, login, criar conta, reset de senha e a página compartilhada `/shared/receivables/:token` (sem guard; abre logado ou não).
 - **Autenticado** (tab bar inferior + header com nome do usuário): todo o resto. Guard redireciona para login sem sessão.
 
 ## Navegação (tab bar inferior)
@@ -31,10 +31,11 @@ Todas lazy-loaded (standalone components). Área pública com `guestGuard`; aute
 - **3** Lançamentos: mês+navegação; gerar ano; marcar pago/recebido+valor real (imutabilidade); avulso; recalcular.
 - **4** Dashboards mês/ano (gráfico simples, por categoria); A receber painel/lote; histórico por pessoa.
 - **5** Histórico de conta (evolução, variação, gráfico) — acessível da lista de contas.
-- **6** Compartilhamento (`SharedReceivablesComponent`): gera link de acesso somente leitura para uma pessoa ver o que deve (expiração opcional), lista os links (com `personName` vindo da API) e revoga com confirmação. O token só é exibido uma vez, logo após a criação (botão Copiar).
+- **6** Compartilhamento (`SharedLinkComponent`): gera link de acesso somente leitura para uma pessoa ver o que deve (expiração opcional), lista os links (com `personName` vindo da API) e revoga com confirmação. O link completo (`<origem>/shared/receivables/<token>`) só é exibido uma vez, logo após a criação (botão Copiar).
+- Página compartilhada (`SharedReceivablesComponent`, `/shared/receivables/:token`): somente leitura, mostra as pendências do mês corrente da pessoa do link (totais vindos da API). Mensagens específicas para link inválido (400/404) e expirado/revogado (403); "Tentar novamente" só em falhas inesperadas.
 
 ## Serviços (padrão)
-- Um service por área (`EntriesService`, `DashboardService`, `ReceivablesService`, `BillHistoryService`, `SharedReceivablesService`, CRUDs...).
+- Um service por área (`EntriesService`, `DashboardService`, `ReceivablesService`, `BillHistoryService`, `SharedLinkService`, CRUDs...).
 - Todos usam o interceptor de auth (token no header). Base URL no `environment`.
 
 ## Princípios de UI

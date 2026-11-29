@@ -2,14 +2,14 @@ import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpErrorResponse } from '@angular/common/http';
 import { provideRouter } from '@angular/router';
 import { Subject, of, throwError } from 'rxjs';
-import { SharedReceivablesComponent } from './shared-receivables.component';
+import { SharedLinkComponent } from './shared-link.component';
 import { PeopleService, type Person } from '../../core/api/people.service';
 import {
-  SharedReceivablesService,
+  SharedLinkService,
   type PersonAccessLink,
-} from '../../core/api/shared-receivables.service';
+} from '../../core/api/shared-link.service';
 
-describe('SharedReceivablesComponent', () => {
+describe('SharedLinkComponent', () => {
   let serviceMock: {
     list: ReturnType<typeof vi.fn>;
     create: ReturnType<typeof vi.fn>;
@@ -28,7 +28,7 @@ describe('SharedReceivablesComponent', () => {
     { id: 12, personName: 'João', expiresAt: null, revokeAt: '2026-10-01T10:00:00Z' },
   ];
 
-  let fixture: ComponentFixture<SharedReceivablesComponent>;
+  let fixture: ComponentFixture<SharedLinkComponent>;
 
   /** Lets the resources resolve and re-renders the template. */
   async function settle() {
@@ -38,14 +38,14 @@ describe('SharedReceivablesComponent', () => {
 
   async function createFixture() {
     TestBed.configureTestingModule({
-      imports: [SharedReceivablesComponent],
+      imports: [SharedLinkComponent],
       providers: [
-        { provide: SharedReceivablesService, useValue: serviceMock },
+        { provide: SharedLinkService, useValue: serviceMock },
         { provide: PeopleService, useValue: peopleMock },
         provideRouter([]),
       ],
     });
-    fixture = TestBed.createComponent(SharedReceivablesComponent);
+    fixture = TestBed.createComponent(SharedLinkComponent);
     await settle();
     return fixture;
   }
@@ -171,15 +171,22 @@ describe('SharedReceivablesComponent', () => {
     expect(component.createdToken()).toBeNull();
   });
 
-  it('copies the token to the clipboard', async () => {
+  it('builds the public link from the token', async () => {
+    const component = await createComponent();
+    component.createdToken.set('tok-123');
+
+    expect(component.createdLink()).toBe(`${location.origin}/shared/receivables/tok-123`);
+  });
+
+  it('copies the link to the clipboard', async () => {
     const writeText = vi.fn(() => Promise.resolve());
     stubClipboard(writeText);
     const component = await createComponent();
     component.createdToken.set('tok-123');
 
-    await component.copyToken();
+    await component.copyLink();
 
-    expect(writeText).toHaveBeenCalledWith('tok-123');
+    expect(writeText).toHaveBeenCalledWith(`${location.origin}/shared/receivables/tok-123`);
     expect(component.copied()).toBe(true);
   });
 
@@ -188,7 +195,7 @@ describe('SharedReceivablesComponent', () => {
     const component = await createComponent();
     component.createdToken.set('tok-123');
 
-    await component.copyToken();
+    await component.copyLink();
 
     expect(component.copied()).toBe(false);
     expect(component.actionError()).toContain('Não foi possível copiar');
