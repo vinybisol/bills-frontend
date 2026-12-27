@@ -75,6 +75,35 @@ describe('BillsComponent', () => {
     peopleMock = { list: vi.fn(() => of(structuredClone(people))) };
   });
 
+  it('submits the entered cents as a numeric bill amount', () => {
+    createComponent();
+    const fixture = TestBed.createComponent(BillsComponent);
+    const component = fixture.componentInstance;
+    component.form.patchValue({ name: 'Internet', categoryId: 'cat-1' });
+    serviceMock.create = vi.fn(() => of(bills[0]));
+    fixture.detectChanges();
+    const input = fixture.nativeElement.querySelector('[formControlName="defaultAmount"]') as HTMLInputElement;
+    input.value = '12025';
+    input.dispatchEvent(new Event('input'));
+    component.submit();
+    expect(serviceMock.create).toHaveBeenCalledWith(expect.objectContaining({ defaultAmount: 120.25 }));
+  });
+
+  it('updates the split ratio and person requirement from entered digits', () => {
+    createComponent();
+    const fixture = TestBed.createComponent(BillsComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+    const input = fixture.nativeElement.querySelector('[formControlName="splitRatio"]') as HTMLInputElement;
+    input.value = '50';
+    input.dispatchEvent(new Event('input'));
+    expect(component.form.controls.splitRatio.value).toBe(0.5);
+    expect(component.requiresPerson()).toBe(true);
+    component.setSplitRatio(1);
+    expect(input.value).toBe('1.00');
+    expect(component.requiresPerson()).toBe(false);
+  });
+
   it('loads bills, categories, and people on init', () => {
     const component = createComponent();
     expect(serviceMock.list).toHaveBeenCalled();
