@@ -347,8 +347,8 @@
     <!-- Amount -->
     <div class="form-field">
       <label class="form-label" for="avulso-amount">Valor (R$)</label>
-      <input id="avulso-amount" type="number" class="form-input" min="0" step="0.01" [value]="addAvulsoAmount()"
-        (input)="handleAmountInputChange($event)" />
+      <input id="avulso-amount" class="form-input" appMoney
+        [ngModel]="addAvulsoAmount()" (ngModelChange)="addAvulsoAmount.set($event)" />
     </div>
 
     @if (addAvulsoError()) {
@@ -381,8 +381,8 @@
       <label class="form-label" for="pay-amount">
         Valor {{ payDialogType() === 'bill' ? 'pago' : 'recebido' }} (R$)
       </label>
-      <input id="pay-amount" type="number" class="form-input" min="0" step="0.01" [value]="payActualAmount()"
-        (input)="handlePayAmountChange($event)" />
+      <input id="pay-amount" class="form-input" appMoney
+        [ngModel]="payActualAmount()" (ngModelChange)="payActualAmount.set($event)" />
     </div>
 
     @if (payError()) {
@@ -468,14 +468,14 @@
 
     <div class="form-field">
       <label class="form-label" for="edit-planned">Valor previsto (R$)</label>
-      <input id="edit-planned" type="number" class="form-input" min="0" step="0.01" [value]="editPlannedAmount()"
-        (input)="handleEditPlannedChange($event)" />
+      <input id="edit-planned" class="form-input" appMoney
+        [ngModel]="editPlannedAmount()" (ngModelChange)="editPlannedAmount.set($event)" />
     </div>
 
     <div class="form-field">
       <label class="form-label" for="edit-actual">Valor real (R$, opcional)</label>
-      <input id="edit-actual" type="number" class="form-input" min="0" step="0.01" [value]="editActualAmount() ?? ''"
-        (input)="handleEditActualChange($event)" />
+      <input id="edit-actual" class="form-input" appMoney
+        [ngModel]="editActualAmount()" (ngModelChange)="editActualAmount.set($event)" />
     </div>
 
     @if (editError()) {
@@ -509,8 +509,8 @@
 
     <div class="form-field">
       <label class="form-label" for="recalc-amount">Novo valor (R$)</label>
-      <input id="recalc-amount" type="number" class="form-input" min="0" step="0.01" [value]="recalcNewAmount()"
-        (input)="handleRecalcAmountChange($event)" />
+      <input id="recalc-amount" class="form-input" appMoney
+        [ngModel]="recalcNewAmount()" (ngModelChange)="recalcNewAmount.set($event)" />
     </div>
 
     <div class="recalc-period">

@@ -4,10 +4,11 @@ import { RouterLink } from '@angular/router';
 import { BillsService, type Bill, type BillKind } from '../../core/api/bills.service';
 import { CategoriesService, type Category } from '../../core/api/categories.service';
 import { PeopleService, type Person } from '../../core/api/people.service';
+import { MoneyInputDirective } from '../../shared/money-input.directive';
 
 @Component({
   selector: 'app-bills',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, MoneyInputDirective],
   templateUrl: './bills.component.html',
   styleUrl: './bills.component.scss',
 })

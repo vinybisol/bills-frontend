@@ -482,6 +482,86 @@ describe('MonthEntriesComponent', () => {
 
   // --- Add one-off entry dialog ---
 
+  it('uses entered cents as the numeric one-off amount', async () => {
+    const fixture = createFixture();
+    const component = fixture.componentInstance;
+    component.openAddAvulsoDialog('bill');
+    component.onTemplateChange('b-oneoff-1');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const input = fixture.nativeElement.querySelector('#avulso-amount') as HTMLInputElement;
+    expect(input.value).toBe('1,200.00');
+    input.value = '12345';
+    input.dispatchEvent(new Event('input'));
+    component.confirmAddAvulso();
+    expect(serviceMock.createBillEntry).toHaveBeenCalledWith(
+      expect.objectContaining({ plannedAmount: 123.45 }),
+    );
+  });
+
+  it('uses entered cents in payment, edit and recalculation dialogs', async () => {
+    const fixture = createFixture();
+    const component = fixture.componentInstance;
+    const enter = (selector: string, digits: string) => {
+      const input = fixture.nativeElement.querySelector(selector) as HTMLInputElement;
+      input.value = digits;
+      input.dispatchEvent(new Event('input'));
+    };
+
+    component.requestPay('be-1', 'bill', 10);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    enter('#pay-amount', '12345');
+    component.confirmPay();
+    expect(serviceMock.payBillEntry).toHaveBeenCalledWith('be-1', 123.45);
+
+    component.requestEdit('be-1', 'bill', 10, null);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    enter('#edit-planned', '12025');
+    enter('#edit-actual', '10050');
+    component.confirmEdit();
+    expect(serviceMock.patchBillEntry).toHaveBeenCalledWith('be-1', {
+      plannedAmount: 120.25,
+      actualAmount: 100.5,
+    });
+
+    component.requestRecalculate('b-1', 'Conta', 10);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    enter('#recalc-amount', '12575');
+    component.confirmRecalculate();
+    expect(billsMock.recalculate).toHaveBeenCalledWith('b-1', component.year(), component.month(), 125.75);
+  });
+
+  it('does not send an empty required amount in any entry dialog', () => {
+    const component = createComponent();
+    component.openAddAvulsoDialog('bill');
+    component.onTemplateChange('b-oneoff-1');
+    component.addAvulsoAmount.set(null);
+    component.confirmAddAvulso();
+    expect(serviceMock.createBillEntry).not.toHaveBeenCalled();
+    expect(component.addAvulsoError()).toBeTruthy();
+
+    component.requestPay('be-1', 'bill', 10);
+    component.payActualAmount.set(null);
+    component.confirmPay();
+    expect(serviceMock.payBillEntry).not.toHaveBeenCalled();
+    expect(component.payError()).toBeTruthy();
+
+    component.requestEdit('be-1', 'bill', 10, null);
+    component.editPlannedAmount.set(null);
+    component.confirmEdit();
+    expect(serviceMock.patchBillEntry).not.toHaveBeenCalled();
+    expect(component.editError()).toBeTruthy();
+
+    component.requestRecalculate('b-1', 'Conta', 10);
+    component.recalcNewAmount.set(null);
+    component.confirmRecalculate();
+    expect(billsMock.recalculate).not.toHaveBeenCalled();
+    expect(component.recalcError()).toBeTruthy();
+  });
+
   it('oneOffBills shows only one_off bills after opening dialog', () => {
     const component = createComponent();
     component.openAddAvulsoDialog('bill');
