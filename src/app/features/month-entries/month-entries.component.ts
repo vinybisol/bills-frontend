@@ -44,6 +44,20 @@ export class MonthEntriesComponent {
 
   readonly bills = computed<BillEntry[]>(() => this.entries()?.bills ?? []);
   readonly incomes = computed<IncomeEntry[]>(() => this.entries()?.incomes ?? []);
+  readonly billFilter = signal<'paid' | 'unpaid' | null>(null);
+  readonly incomeFilter = signal<'received' | 'unreceived' | null>(null);
+  readonly filteredBills = computed(() => {
+    const filter = this.billFilter();
+    return this.bills().filter((bill) =>
+      filter === null || (filter === 'paid' ? bill.paid : !bill.paid),
+    );
+  });
+  readonly filteredIncomes = computed(() => {
+    const filter = this.incomeFilter();
+    return this.incomes().filter((income) =>
+      filter === null || (filter === 'received' ? income.received : !income.received),
+    );
+  });
   readonly totals = computed<MonthTotals | null>(() => this.entries()?.totals ?? null);
 
   readonly isEmpty = computed(
@@ -581,6 +595,14 @@ export class MonthEntriesComponent {
       current.add(entry);
     }
     this.selectedIncomeEntries.set(current);
+  }
+
+  toggleBillFilter(filter: 'paid' | 'unpaid'): void {
+    this.billFilter.update((current) => current === filter ? null : filter);
+  }
+
+  toggleIncomeFilter(filter: 'received' | 'unreceived'): void {
+    this.incomeFilter.update((current) => current === filter ? null : filter);
   }
 
   // --- Formatting helpers ---
