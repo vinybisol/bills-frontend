@@ -220,6 +220,90 @@ describe('MonthEntriesComponent', () => {
     expect(component.isEmpty()).toBe(false);
   });
 
+  it('toggles bill status filters and clears a filter when its selected status is clicked again', () => {
+    const component = createComponent();
+
+    component.toggleBillFilter('paid');
+    expect(component.filteredBills().map((bill) => bill.id)).toEqual(['be-2']);
+
+    component.toggleBillFilter('paid');
+    expect(component.billFilter()).toBeNull();
+    expect(component.filteredBills().map((bill) => bill.id)).toEqual(['be-1', 'be-2']);
+
+    component.toggleBillFilter('unpaid');
+    expect(component.filteredBills().map((bill) => bill.id)).toEqual(['be-1']);
+  });
+
+  it('toggles income status filters and clears a filter when its selected status is clicked again', () => {
+    const withUnreceivedIncome: MonthEntries = {
+      ...mockEntries,
+      incomes: [
+        ...mockEntries.incomes,
+        {
+          id: 'ie-2',
+          incomeId: 'i-2',
+          name: 'Freela',
+          plannedAmount: 1000,
+          actualAmount: null,
+          effectiveAmount: 1000,
+          received: false,
+          receivedDate: null,
+        },
+      ],
+    };
+    serviceMock.getEntries = vi.fn(() => of(structuredClone(withUnreceivedIncome)));
+    const component = createComponent();
+
+    component.toggleIncomeFilter('received');
+    expect(component.filteredIncomes().map((income) => income.id)).toEqual(['ie-1']);
+
+    component.toggleIncomeFilter('received');
+    expect(component.incomeFilter()).toBeNull();
+    expect(component.filteredIncomes().map((income) => income.id)).toEqual(['ie-1', 'ie-2']);
+
+    component.toggleIncomeFilter('unreceived');
+    expect(component.filteredIncomes().map((income) => income.id)).toEqual(['ie-2']);
+  });
+
+  it('keeps expense and income filters independent and toggles the rendered status filter', () => {
+    const withUnreceivedIncome: MonthEntries = {
+      ...mockEntries,
+      incomes: [
+        ...mockEntries.incomes,
+        {
+          id: 'ie-2',
+          incomeId: 'i-2',
+          name: 'Freela',
+          plannedAmount: 1000,
+          actualAmount: null,
+          effectiveAmount: 1000,
+          received: false,
+          receivedDate: null,
+        },
+      ],
+    };
+    serviceMock.getEntries = vi.fn(() => of(structuredClone(withUnreceivedIncome)));
+    const fixture = createFixture();
+    const buttons = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('button'));
+    const paidFilter = buttons.find((button) => button.textContent?.trim() === 'Pagas');
+
+    paidFilter?.click();
+    fixture.detectChanges();
+
+    const sections = (fixture.nativeElement as HTMLElement).querySelectorAll('.entries-section');
+    expect(sections[0].textContent).toContain('Internet');
+    expect(sections[0].textContent).not.toContain('Aluguel');
+    expect(sections[1].textContent).toContain('Salário');
+    expect(sections[1].textContent).toContain('Freela');
+
+    paidFilter?.click();
+    fixture.detectChanges();
+
+    expect(sections[0].textContent).toContain('Internet');
+    expect(sections[0].textContent).toContain('Aluguel');
+    expect(paidFilter?.getAttribute('aria-pressed')).toBe('false');
+  });
+
   it('prevMonth navigates to the previous month and reloads', () => {
     const component = createComponent();
     const initialMonth = component.month();

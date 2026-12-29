@@ -47,6 +47,29 @@
 
   <!-- Content -->
   @if (!loading() && !error() && !isEmpty()) {
+  <nav class="entry-filters" aria-label="Filtros de lançamentos">
+    <div class="entry-filter-group" role="group" aria-label="Filtrar recebimentos">
+      <button class="entry-filter-btn" [class.filter-active]="incomeFilter() === 'received'"
+        [attr.aria-pressed]="incomeFilter() === 'received'" (click)="toggleIncomeFilter('received')">
+        Recebidas
+      </button>
+      <button class="entry-filter-btn" [class.filter-active]="incomeFilter() === 'unreceived'"
+        [attr.aria-pressed]="incomeFilter() === 'unreceived'" (click)="toggleIncomeFilter('unreceived')">
+        Não recebidas
+      </button>
+    </div>
+    <div class="entry-filter-group" role="group" aria-label="Filtrar despesas">
+      <button class="entry-filter-btn" [class.filter-active]="billFilter() === 'paid'"
+        [attr.aria-pressed]="billFilter() === 'paid'" (click)="toggleBillFilter('paid')">
+        Pagas
+      </button>
+      <button class="entry-filter-btn" [class.filter-active]="billFilter() === 'unpaid'"
+        [attr.aria-pressed]="billFilter() === 'unpaid'" (click)="toggleBillFilter('unpaid')">
+        Não pagas
+      </button>
+    </div>
+  </nav>
+
   <!-- Bills section -->
   <section class="entries-section">
     <div class="section-header">
@@ -56,11 +79,13 @@
       </button>
     </div>
 
-    @if (bills().length === 0) {
-    <p class="no-items">Sem despesas neste mês.</p>
+    @if (filteredBills().length === 0) {
+    <p class="no-items">
+      {{ bills().length === 0 ? 'Sem despesas neste mês.' : 'Nenhuma despesa corresponde a este filtro.' }}
+    </p>
     }
 
-    @for (bill of bills(); track bill.id) {
+    @for (bill of filteredBills(); track bill.id) {
     <div class="entry-card" [class.entry-paid]="bill.paid">
       <div class="entry-main">
         <label class="item-row">
@@ -138,11 +163,13 @@
       </button>
     </div>
 
-    @if (incomes().length === 0) {
-    <p class="no-items">Sem receitas neste mês.</p>
+    @if (filteredIncomes().length === 0) {
+    <p class="no-items">
+      {{ incomes().length === 0 ? 'Sem receitas neste mês.' : 'Nenhum recebimento corresponde a este filtro.' }}
+    </p>
     }
 
-    @for (income of incomes(); track income.id) {
+    @for (income of filteredIncomes(); track income.id) {
     <div class="entry-card" [class.entry-received]="income.received">
       <div class="entry-main">
         <label class="item-row">
