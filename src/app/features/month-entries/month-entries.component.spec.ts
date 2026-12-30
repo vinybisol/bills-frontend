@@ -312,6 +312,69 @@ describe('MonthEntriesComponent', () => {
     expect(serviceMock.getEntries).toHaveBeenCalledTimes(2);
   });
 
+  it.each([
+    [0, '.pay-entry-btn', 'requestPay', ['be-1', 'bill', 1500]],
+    [0, '.edit-entry-btn', 'requestEdit', ['be-1', 'bill', 1500, null]],
+    [0, '.delete-entry-btn', 'requestDelete', ['be-1', 'bill']],
+    [0, '.reajust-entry-btn', 'requestRecalculate', ['b-1', 'Aluguel', 1500]],
+    [1, '.unpay-entry-btn', 'requestUnpay', ['be-2', 'bill']],
+    [2, '.unpay-entry-btn', 'requestUnpay', ['ie-1', 'income']],
+    [3, '.pay-entry-btn', 'requestPay', ['ie-2', 'income', 1000]],
+    [3, '.edit-entry-btn', 'requestEdit', ['ie-2', 'income', 1000, null]],
+    [3, '.delete-entry-btn', 'requestDelete', ['ie-2', 'income']],
+  ] as const)('forwards card action %s %s to the correct entry', (index, selector, method, args) => {
+    serviceMock.getEntries = vi.fn(() => of({
+      ...structuredClone(mockEntries),
+      incomes: [
+        ...structuredClone(mockEntries.incomes),
+        {
+          id: 'ie-2', incomeId: 'i-2', name: 'Freela', plannedAmount: 1000,
+          actualAmount: null, effectiveAmount: 1000, received: false, receivedDate: null,
+        },
+      ],
+    }));
+    const fixture = createFixture();
+    const spy = vi.spyOn(fixture.componentInstance, method);
+    const cards = (fixture.nativeElement as HTMLElement).querySelectorAll('app-month-entry-card');
+
+    (cards[index].querySelector(selector) as HTMLButtonElement).click();
+
+    expect(spy).toHaveBeenCalledWith(...args);
+  });
+
+  it('forwards bill and income selection from the cards', () => {
+    const fixture = createFixture();
+    const component = fixture.componentInstance;
+    component.enterSelectionMode();
+    fixture.detectChanges();
+
+    const cards = (fixture.nativeElement as HTMLElement).querySelectorAll('app-month-entry-card');
+    (cards[0].querySelector('input[type="checkbox"]') as HTMLInputElement).click();
+    (cards[2].querySelector('input[type="checkbox"]') as HTMLInputElement).click();
+
+    expect([...component.selectedBillEntries()].map((entry) => entry.id)).toEqual(['be-1']);
+    expect([...component.selectedIncomeEntries()].map((entry) => entry.id)).toEqual(['ie-1']);
+  });
+
+  it('opens and completes the extracted generate-year dialog through its controls', () => {
+    const fixture = createFixture();
+    const component = fixture.componentInstance;
+    component.openGenerateDialog();
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+
+    (root.querySelectorAll('.year-option')[1] as HTMLButtonElement).click();
+    fixture.detectChanges();
+    (root.querySelector('.dialog-confirm-btn') as HTMLButtonElement).click();
+    fixture.detectChanges();
+
+    expect(projectionMock.generateYear).toHaveBeenCalledWith(component.nextYear);
+    expect(root.querySelector('.dialog-success')?.textContent).toContain('Ano gerado com sucesso');
+    (root.querySelector('.dialog-close-btn') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(root.querySelector('.dialog-overlay')).toBeNull();
+  });
+
   it('nextMonth navigates to the next month and reloads', () => {
     const component = createComponent();
     const initialMonth = component.month();

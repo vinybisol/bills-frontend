@@ -1,13 +1,14 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
-import { FormsModule } from '@angular/forms';
 import { Observable } from 'rxjs';
 import { EntriesService, type BillEntry, type IncomeEntry, type MonthEntries, type MonthTotals } from '../../core/api/entries.service';
 import { ProjectionService, type ProjectionResult } from '../../core/api/projection.service';
 import { BillsService, type Bill, type RecalculateResult } from '../../core/api/bills.service';
 import { ReceitasService, type Income } from '../../core/api/receitas.service';
 import { BalanceCard, MonthlyBalanceCard } from "./monthly-balance-card/monthly-balance-card";
-import { MoneyInputDirective } from '../../shared/money-input.directive';
+import { MonthEntriesDialogsComponent } from './month-entries-dialogs.component';
+import { MonthEntryCardComponent } from './month-entry-card.component';
+import { formatAmount } from './month-entry-format';
 
 const MONTH_NAMES = [
   'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
@@ -17,7 +18,7 @@ const MONTH_NAMES = [
 @Component({
   selector: 'app-month-entries',
   standalone: true,
-  imports: [FormsModule, MonthlyBalanceCard, MoneyInputDirective],
+  imports: [MonthlyBalanceCard, MonthEntriesDialogsComponent, MonthEntryCardComponent],
   templateUrl: './month-entries.component.html',
   styleUrl: './month-entries.component.scss',
 })
@@ -607,15 +608,5 @@ export class MonthEntriesComponent {
 
   // --- Formatting helpers ---
 
-  formatAmount(value: number | null): string {
-    if (value === null) return '—';
-    return value.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  }
-
-  formatSplit(ratio: number): string {
-    if (ratio >= 1) return '';
-    if (ratio <= 0) return 'Passa por mim';
-    if (ratio === 0.5) return 'Dividida';
-    return `${Math.round(ratio * 100)}% minha`;
-  }
+  readonly formatAmount = formatAmount;
 }
