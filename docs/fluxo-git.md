@@ -6,8 +6,8 @@ As ADRs de imagens de container do backend nao exigem uso de containers no front
 
 ## Sequencia
 
-1. Crie `claude/feat/<nome>` a partir de `develop` e abra PR para `develop`.
-   Exija revisao humana, build e testes verdes; use merge commit.
+1. Crie `feature/<nome>` a partir de `develop` e abra PR para `develop`.
+   Exija revisao humana, build e testes verdes; prefira squash.
 2. Para uma release, abra PR `develop` → `main`, revise o conteudo e aguarde o CI.
    Faca merge commit. Merge em `main` nao publica.
 3. Crie uma tag **anotada** `vX.Y.Z` no commit de release de `main` e envie a tag.
@@ -17,9 +17,9 @@ As ADRs de imagens de container do backend nao exigem uso de containers no front
    execute `Deploy to Firebase Hosting` a partir de `main`, informando a tag e o
    ID numerico da execucao bem-sucedida de `Release candidate`. O workflow verifica
    o candidato e publica exatamente seu artefato, sem reconstruir o app.
-5. Se `main` tiver commits ausentes de `develop`, abra PR `main` → `develop` e
-   use merge commit. Para hotfix, parta de `main`, abra PR para `main`, crie uma
-   nova tag PATCH e faca o mesmo back-merge.
+5. Apos deploy bem-sucedido, `Back-merge` abre PR `main` → `develop` se necessario.
+   Revise, aguarde o CI e use merge commit. Para hotfix, parta de `main`, abra PR
+   para `main`, crie uma nova tag PATCH e faca o mesmo back-merge.
 
 Exemplo de tag, depois do merge do PR de release:
 
@@ -38,31 +38,42 @@ impede a publicacao; uma nova execucao do candidato exige nova avaliacao humana.
 
 ## Controles e limites
 
-- CI roda em push e PR. O ruleset `Require CI` exige o check `build-and-test`
-  do GitHub Actions e branch atualizada para merge em `main` e `develop`.
+- CI roda em push e PR, mas atualmente nao e exigido pelos rulesets de `main` e
+  `develop`. A configuracao de checks obrigatorios sera tratada na issue #79.
   O candidato repete os testes antes do build de producao.
-- O ruleset `Branch Protection` exige PR, uma aprovacao e merge commit nas duas
-  branches, sem bypass configurado; tambem bloqueia exclusao e force-push.
-  Essa regra difere do squash de features no backend.
+- Os rulesets exigem PR e bloqueiam exclusao e force-push nas duas branches;
+  `main` aceita apenas merge commit e `develop` aceita squash ou merge commit.
+  Nao ha numero minimo de aprovacoes humanas configurado; revisao humana e uma
+  exigencia operacional ate a revisao dos controles.
 - A publicacao e manual e restrita no workflow a `main`; nao ha aprovacao formal
   do GitHub Environment nem garantia tecnica de revisao por outra pessoa.
-- Nao ha ruleset de protecao de tags configurado. A imutabilidade e a autorizacao
-  para cria-las dependem de controles operacionais e das permissoes do repositorio.
-  Administradores podem alterar as regras e os workflows.
-- Os workflows precisam estar em `main` antes da primeira tag do novo fluxo. Ate
-  o merge da alteracao em `develop`, o workflow antigo continua publicando pushes
-  nessa branch. Mesmo apos o merge em `develop`, o workflow antigo em `main`
-  ainda permite deploy manual sem candidato ate a alteracao chegar em `main`;
-  nao o execute durante a transicao.
+- Os rulesets `Release tags immutable` e `Release tags creation` protegem tags
+  `v*` contra alteracao e exclusao e restringem sua criacao. Administradores
+  ainda podem alterar as regras e os workflows.
 - Nao ha canal de preview: o candidato valida build e testes, nao o comportamento
   real no Hosting. Revise cuidadosamente antes de executar a publicacao manual.
 - O repositorio e publico. O build e seu artefato contem a configuracao de cliente
   Firebase e a URL da API; nao inclua neles credenciais privadas. Revise separadamente
   os acessos de escrita, Actions e Firebase.
 - O projeto de destino vem do secret `FIREBASE_PROJECT_ID`, que sobrescreve o
-  default de `.firebaserc`; confira-o no GitHub/Firebase sem divulgar seu valor.
+  default de `.firebaserc`; o responsavel confirmou que o deploy de `v0.0.3` foi
+  para producao. Nao divulgue o valor do secret.
   A variavel `API_BASE_URL` e os secrets Firebase precisam estar configurados
   antes do candidato; nao os altere entre o candidato e a publicacao.
+
+## Back-merge automatico
+
+O workflow abre o PR, mas nunca faz merge. Para que o PR dispare CI, instale um
+GitHub App neste repositorio com permissoes **Contents: Read** e **Pull requests:
+Read and write** e configure:
+
+- variavel `BACKMERGE_APP_CLIENT_ID`: Client ID do App;
+- secret `BACKMERGE_APP_PRIVATE_KEY`: chave privada do App.
+
+O workflow precisa estar em `main` para ser iniciado apos o deploy. Para recuperar
+um back-merge anterior ou uma falha, execute `Back-merge` manualmente em `main`;
+se o App nao estiver configurado, abra o PR `main` → `develop` manualmente.
+Um PR existente nao sera duplicado.
 
 ## Falhas e recuperacao
 
