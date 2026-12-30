@@ -25,7 +25,9 @@ App web mobile-first do sistema de orçamento pessoal. Este arquivo define como 
 - **Todo trabalho** acontece em branch própria a partir de `develop`:
   - Padrão: `claude/feat/[nome-da-implementacao]` (kebab-case, descritivo).
 - PRs são abertos **de** `claude/feat/...` **para** `develop`.
-- `main` recebe merge apenas a partir de `develop` em releases (não direto de feature).
+- `main` recebe merge de `develop` em releases ou de `hotfix/*` em correções urgentes.
+- O fluxo de release, hotfix e deploy está em [`docs/fluxo-git.md`](./docs/fluxo-git.md).
+  `develop` não publica; produção exige candidato aprovado e execução manual.
 
 ## Ciclo de trabalho por issue
 

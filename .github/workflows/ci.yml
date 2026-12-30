@@ -6,16 +6,19 @@ on:
 
 jobs:
   build-and-test:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
-          node-version: 22
+          node-version: 22.24.0
           cache: npm
 
       - run: npm ci
+
+      - name: Release validation tests
+        run: node --test .github/scripts/*.test.mjs
 
       # The unit-test build uses the development configuration, whose fileReplacements
       # point at the git-ignored environment.development.ts. Recreate it (placeholders

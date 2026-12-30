@@ -1,76 +1,71 @@
 name: Deploy to Firebase Hosting
 
 on:
-  push:
-    branches: [develop]
   workflow_dispatch:
+    inputs:
+      tag:
+        description: Annotated release tag (vX.Y.Z)
+        required: true
+        type: string
+      candidate_run_id:
+        description: Successful Release candidate run ID
+        required: true
+        type: string
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: production-deploy
+  cancel-in-progress: false
 
 jobs:
   deploy:
-    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
         with:
-          node-version: 22
-          cache: npm
+          ref: ${{ github.sha }}
+          fetch-depth: 0
 
-      - run: npm ci
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22.24.0
 
-      # Inject the real production config from repository secrets (no secrets in git).
-      # Secrets are passed as env vars and substituted with envsubst — they never get
-      # interpolated into the shell script text, avoiding quoting/injection issues.
-      - name: Generate production environment
+      - name: Validate tag and successful candidate
+        id: candidate
         env:
-          FIREBASE_API_KEY: ${{ secrets.FIREBASE_API_KEY }}
-          FIREBASE_AUTH_DOMAIN: ${{ secrets.FIREBASE_AUTH_DOMAIN }}
-          FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
-          FIREBASE_APP_ID: ${{ secrets.FIREBASE_APP_ID }}
-          API_BASE_URL: ${{ vars.API_BASE_URL }}
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.tag }}
+          CANDIDATE_RUN_ID: ${{ inputs.candidate_run_id }}
         run: |
-          envsubst \
-            < src/environments/environment.template.ts \
-            > src/environments/environment.ts
+          if [[ ! "$CANDIDATE_RUN_ID" =~ ^[1-9][0-9]*$ ]]; then
+            echo "::error::Invalid candidate run ID"
+            exit 1
+          fi
+          sha="$(node .github/scripts/validate-release.mjs tag "$RELEASE_TAG")"
+          attempt="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$CANDIDATE_RUN_ID" |
+            node .github/scripts/validate-release.mjs run "$RELEASE_TAG" "$sha")"
+          echo "artifact=release-$CANDIDATE_RUN_ID-$attempt" >> "$GITHUB_OUTPUT"
 
-      - name: Build (production)
-        run: npx ng build --configuration=production
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: ${{ steps.candidate.outputs.artifact }}
+          path: dist/bills-frontend/browser
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.candidate_run_id }}
 
-      # Deploy via the Firebase CLI directly (instead of action-hosting-deploy) so we can
-      # distinguish a real failure from a known false-failure.
-      #
-      # The bug (issue #3): firebase-tools' apiv2 layer retries on a "premature close"
-      # (socket dropped before the response arrived). The first POST to create the live
-      # release already succeeded server-side, so the retry returns HTTP 400
-      # FAILED_PRECONDITION "supplied version ... is the current active version". The site
-      # IS deployed; only the retry reports an error.
-      #
-      # We swallow *only* that specific precondition message and surface every other error.
-      - name: Deploy to Firebase Hosting
+      - name: Deploy candidate to Firebase Hosting
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
         run: |
-          # Service-account auth for the CLI via Application Default Credentials.
-          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/firebase-sa.json"
-          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/firebase-sa.json"
-
-          set +e
-          out="$(npx -y firebase-tools@15 deploy \
-            --only hosting \
-            --project "$FIREBASE_PROJECT_ID" \
-            --non-interactive 2>&1)"
-          code=$?
-          set -e
-
-          echo "$out"
-          rm -f "$RUNNER_TEMP/firebase-sa.json"
-
-          if [ "$code" -ne 0 ]; then
-            if echo "$out" | grep -q "is the current active version"; then
-              echo "::warning title=Firebase deploy::Release reported as already-active (known firebase-tools retry race). The new version is live; treating as success."
-              exit 0
-            fi
-            echo "::error title=Firebase deploy::Deploy failed with a real error (exit $code)."
-            exit "$code"
-          fi
+          test -n "$FIREBASE_SERVICE_ACCOUNT"
+          test -n "$FIREBASE_PROJECT_ID"
+          credentials="$RUNNER_TEMP/firebase-sa.json"
+          trap 'rm -f "$credentials"' EXIT
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$credentials"
+          export GOOGLE_APPLICATION_CREDENTIALS="$credentials"
+          npx -y firebase-tools@15.40.0 deploy --only hosting --project "$FIREBASE_PROJECT_ID" --non-interactive
