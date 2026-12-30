@@ -220,6 +220,90 @@ describe('MonthEntriesComponent', () => {
     expect(component.isEmpty()).toBe(false);
   });
 
+  it('toggles bill status filters and clears a filter when its selected status is clicked again', () => {
+    const component = createComponent();
+
+    component.toggleBillFilter('paid');
+    expect(component.filteredBills().map((bill) => bill.id)).toEqual(['be-2']);
+
+    component.toggleBillFilter('paid');
+    expect(component.billFilter()).toBeNull();
+    expect(component.filteredBills().map((bill) => bill.id)).toEqual(['be-1', 'be-2']);
+
+    component.toggleBillFilter('unpaid');
+    expect(component.filteredBills().map((bill) => bill.id)).toEqual(['be-1']);
+  });
+
+  it('toggles income status filters and clears a filter when its selected status is clicked again', () => {
+    const withUnreceivedIncome: MonthEntries = {
+      ...mockEntries,
+      incomes: [
+        ...mockEntries.incomes,
+        {
+          id: 'ie-2',
+          incomeId: 'i-2',
+          name: 'Freela',
+          plannedAmount: 1000,
+          actualAmount: null,
+          effectiveAmount: 1000,
+          received: false,
+          receivedDate: null,
+        },
+      ],
+    };
+    serviceMock.getEntries = vi.fn(() => of(structuredClone(withUnreceivedIncome)));
+    const component = createComponent();
+
+    component.toggleIncomeFilter('received');
+    expect(component.filteredIncomes().map((income) => income.id)).toEqual(['ie-1']);
+
+    component.toggleIncomeFilter('received');
+    expect(component.incomeFilter()).toBeNull();
+    expect(component.filteredIncomes().map((income) => income.id)).toEqual(['ie-1', 'ie-2']);
+
+    component.toggleIncomeFilter('unreceived');
+    expect(component.filteredIncomes().map((income) => income.id)).toEqual(['ie-2']);
+  });
+
+  it('keeps expense and income filters independent and toggles the rendered status filter', () => {
+    const withUnreceivedIncome: MonthEntries = {
+      ...mockEntries,
+      incomes: [
+        ...mockEntries.incomes,
+        {
+          id: 'ie-2',
+          incomeId: 'i-2',
+          name: 'Freela',
+          plannedAmount: 1000,
+          actualAmount: null,
+          effectiveAmount: 1000,
+          received: false,
+          receivedDate: null,
+        },
+      ],
+    };
+    serviceMock.getEntries = vi.fn(() => of(structuredClone(withUnreceivedIncome)));
+    const fixture = createFixture();
+    const buttons = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('button'));
+    const paidFilter = buttons.find((button) => button.textContent?.trim() === 'Pagas');
+
+    paidFilter?.click();
+    fixture.detectChanges();
+
+    const sections = (fixture.nativeElement as HTMLElement).querySelectorAll('.entries-section');
+    expect(sections[0].textContent).toContain('Internet');
+    expect(sections[0].textContent).not.toContain('Aluguel');
+    expect(sections[1].textContent).toContain('Salário');
+    expect(sections[1].textContent).toContain('Freela');
+
+    paidFilter?.click();
+    fixture.detectChanges();
+
+    expect(sections[0].textContent).toContain('Internet');
+    expect(sections[0].textContent).toContain('Aluguel');
+    expect(paidFilter?.getAttribute('aria-pressed')).toBe('false');
+  });
+
   it('prevMonth navigates to the previous month and reloads', () => {
     const component = createComponent();
     const initialMonth = component.month();
@@ -481,6 +565,86 @@ describe('MonthEntriesComponent', () => {
   });
 
   // --- Add one-off entry dialog ---
+
+  it('uses entered cents as the numeric one-off amount', async () => {
+    const fixture = createFixture();
+    const component = fixture.componentInstance;
+    component.openAddAvulsoDialog('bill');
+    component.onTemplateChange('b-oneoff-1');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const input = fixture.nativeElement.querySelector('#avulso-amount') as HTMLInputElement;
+    expect(input.value).toBe('1,200.00');
+    input.value = '12345';
+    input.dispatchEvent(new Event('input'));
+    component.confirmAddAvulso();
+    expect(serviceMock.createBillEntry).toHaveBeenCalledWith(
+      expect.objectContaining({ plannedAmount: 123.45 }),
+    );
+  });
+
+  it('uses entered cents in payment, edit and recalculation dialogs', async () => {
+    const fixture = createFixture();
+    const component = fixture.componentInstance;
+    const enter = (selector: string, digits: string) => {
+      const input = fixture.nativeElement.querySelector(selector) as HTMLInputElement;
+      input.value = digits;
+      input.dispatchEvent(new Event('input'));
+    };
+
+    component.requestPay('be-1', 'bill', 10);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    enter('#pay-amount', '12345');
+    component.confirmPay();
+    expect(serviceMock.payBillEntry).toHaveBeenCalledWith('be-1', 123.45);
+
+    component.requestEdit('be-1', 'bill', 10, null);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    enter('#edit-planned', '12025');
+    enter('#edit-actual', '10050');
+    component.confirmEdit();
+    expect(serviceMock.patchBillEntry).toHaveBeenCalledWith('be-1', {
+      plannedAmount: 120.25,
+      actualAmount: 100.5,
+    });
+
+    component.requestRecalculate('b-1', 'Conta', 10);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    enter('#recalc-amount', '12575');
+    component.confirmRecalculate();
+    expect(billsMock.recalculate).toHaveBeenCalledWith('b-1', component.year(), component.month(), 125.75);
+  });
+
+  it('does not send an empty required amount in any entry dialog', () => {
+    const component = createComponent();
+    component.openAddAvulsoDialog('bill');
+    component.onTemplateChange('b-oneoff-1');
+    component.addAvulsoAmount.set(null);
+    component.confirmAddAvulso();
+    expect(serviceMock.createBillEntry).not.toHaveBeenCalled();
+    expect(component.addAvulsoError()).toBeTruthy();
+
+    component.requestPay('be-1', 'bill', 10);
+    component.payActualAmount.set(null);
+    component.confirmPay();
+    expect(serviceMock.payBillEntry).not.toHaveBeenCalled();
+    expect(component.payError()).toBeTruthy();
+
+    component.requestEdit('be-1', 'bill', 10, null);
+    component.editPlannedAmount.set(null);
+    component.confirmEdit();
+    expect(serviceMock.patchBillEntry).not.toHaveBeenCalled();
+    expect(component.editError()).toBeTruthy();
+
+    component.requestRecalculate('b-1', 'Conta', 10);
+    component.recalcNewAmount.set(null);
+    component.confirmRecalculate();
+    expect(billsMock.recalculate).not.toHaveBeenCalled();
+    expect(component.recalcError()).toBeTruthy();
+  });
 
   it('oneOffBills shows only one_off bills after opening dialog', () => {
     const component = createComponent();

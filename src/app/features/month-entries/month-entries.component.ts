@@ -1,11 +1,13 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
+import { FormsModule } from '@angular/forms';
 import { Observable } from 'rxjs';
 import { EntriesService, type BillEntry, type IncomeEntry, type MonthEntries, type MonthTotals } from '../../core/api/entries.service';
 import { ProjectionService, type ProjectionResult } from '../../core/api/projection.service';
 import { BillsService, type Bill, type RecalculateResult } from '../../core/api/bills.service';
 import { ReceitasService, type Income } from '../../core/api/receitas.service';
 import { BalanceCard, MonthlyBalanceCard } from "./monthly-balance-card/monthly-balance-card";
+import { MoneyInputDirective } from '../../shared/money-input.directive';
 
 const MONTH_NAMES = [
   'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
@@ -15,7 +17,7 @@ const MONTH_NAMES = [
 @Component({
   selector: 'app-month-entries',
   standalone: true,
-  imports: [MonthlyBalanceCard],
+  imports: [FormsModule, MonthlyBalanceCard, MoneyInputDirective],
   templateUrl: './month-entries.component.html',
   styleUrl: './month-entries.component.scss',
 })
@@ -42,6 +44,20 @@ export class MonthEntriesComponent {
 
   readonly bills = computed<BillEntry[]>(() => this.entries()?.bills ?? []);
   readonly incomes = computed<IncomeEntry[]>(() => this.entries()?.incomes ?? []);
+  readonly billFilter = signal<'paid' | 'unpaid' | null>(null);
+  readonly incomeFilter = signal<'received' | 'unreceived' | null>(null);
+  readonly filteredBills = computed(() => {
+    const filter = this.billFilter();
+    return this.bills().filter((bill) =>
+      filter === null || (filter === 'paid' ? bill.paid : !bill.paid),
+    );
+  });
+  readonly filteredIncomes = computed(() => {
+    const filter = this.incomeFilter();
+    return this.incomes().filter((income) =>
+      filter === null || (filter === 'received' ? income.received : !income.received),
+    );
+  });
   readonly totals = computed<MonthTotals | null>(() => this.entries()?.totals ?? null);
 
   readonly isEmpty = computed(
@@ -82,7 +98,7 @@ export class MonthEntriesComponent {
   readonly oneOffBills = computed(() => this.allBills().filter((b) => b.kind === 'one_off'));
   readonly oneOffIncomes = computed(() => this.allIncomes().filter((i) => i.kind === 'one_off'));
   readonly selectedTemplateId = signal<string>('');
-  readonly addAvulsoAmount = signal<number>(0);
+  readonly addAvulsoAmount = signal<number | null>(0);
   readonly addAvulsoSubmitting = signal(false);
   readonly addAvulsoError = signal<string | null>(null);
 
@@ -90,7 +106,7 @@ export class MonthEntriesComponent {
 
   readonly payDialogId = signal<string | null>(null);
   readonly payDialogType = signal<'bill' | 'income'>('bill');
-  readonly payActualAmount = signal<number>(0);
+  readonly payActualAmount = signal<number | null>(0);
   readonly paying = signal(false);
   readonly payError = signal<string | null>(null);
 
@@ -105,7 +121,7 @@ export class MonthEntriesComponent {
 
   readonly editEntryId = signal<string | null>(null);
   readonly editEntryType = signal<'bill' | 'income'>('bill');
-  readonly editPlannedAmount = signal<number>(0);
+  readonly editPlannedAmount = signal<number | null>(0);
   readonly editActualAmount = signal<number | null>(null);
   readonly editing = signal(false);
   readonly editError = signal<string | null>(null);
@@ -114,7 +130,7 @@ export class MonthEntriesComponent {
 
   readonly recalcBillId = signal<string | null>(null);
   readonly recalcBillName = signal<string>('');
-  readonly recalcNewAmount = signal<number>(0);
+  readonly recalcNewAmount = signal<number | null>(0);
   readonly recalcFromYear = signal<number>(0);
   readonly recalcFromMonth = signal<number>(0);
   readonly recalculating = signal(false);
@@ -267,10 +283,6 @@ export class MonthEntriesComponent {
     this.onTemplateChange((event.target as HTMLSelectElement).value);
   }
 
-  handleAmountInputChange(event: Event): void {
-    this.addAvulsoAmount.set(+(event.target as HTMLInputElement).value);
-  }
-
   onTemplateChange(id: string): void {
     this.selectedTemplateId.set(id);
     if (this.addAvulsoType() === 'bill') {
@@ -285,13 +297,17 @@ export class MonthEntriesComponent {
   confirmAddAvulso(): void {
     const id = this.selectedTemplateId();
     if (!id || this.addAvulsoSubmitting()) return;
+    const plannedAmount = this.addAvulsoAmount();
+    if (plannedAmount === null) {
+      this.addAvulsoError.set('Informe um valor.');
+      return;
+    }
 
     this.addAvulsoSubmitting.set(true);
     this.addAvulsoError.set(null);
 
     const year = this.year();
     const month = this.month();
-    const plannedAmount = this.addAvulsoAmount();
 
     const obs$: Observable<unknown> =
       this.addAvulsoType() === 'bill'
@@ -329,21 +345,22 @@ export class MonthEntriesComponent {
     this.payDialogId.set(null);
   }
 
-  handlePayAmountChange(event: Event): void {
-    this.payActualAmount.set(+(event.target as HTMLInputElement).value);
-  }
-
   confirmPay(): void {
     const id = this.payDialogId();
     if (!id || this.paying()) return;
+    const amount = this.payActualAmount();
+    if (amount === null) {
+      this.payError.set('Informe um valor.');
+      return;
+    }
 
     this.paying.set(true);
     this.payError.set(null);
 
     const obs$: Observable<unknown> =
       this.payDialogType() === 'bill'
-        ? this.service.payBillEntry(id, this.payActualAmount())
-        : this.service.receiveIncomeEntry(id, this.payActualAmount());
+        ? this.service.payBillEntry(id, amount)
+        : this.service.receiveIncomeEntry(id, amount);
 
     obs$.subscribe({
       next: () => {
@@ -411,24 +428,20 @@ export class MonthEntriesComponent {
     this.editEntryId.set(null);
   }
 
-  handleEditPlannedChange(event: Event): void {
-    this.editPlannedAmount.set(+(event.target as HTMLInputElement).value);
-  }
-
-  handleEditActualChange(event: Event): void {
-    const val = (event.target as HTMLInputElement).value;
-    this.editActualAmount.set(val === '' ? null : +val);
-  }
-
   confirmEdit(): void {
     const id = this.editEntryId();
     if (!id || this.editing()) return;
+    const plannedAmount = this.editPlannedAmount();
+    if (plannedAmount === null) {
+      this.editError.set('Informe um valor previsto.');
+      return;
+    }
 
     this.editing.set(true);
     this.editError.set(null);
 
     const body: { plannedAmount?: number; actualAmount?: number } = {
-      plannedAmount: this.editPlannedAmount(),
+      plannedAmount,
     };
     const actual = this.editActualAmount();
     if (actual !== null) body.actualAmount = actual;
@@ -472,10 +485,6 @@ export class MonthEntriesComponent {
     this.recalcBillId.set(null);
   }
 
-  handleRecalcAmountChange(event: Event): void {
-    this.recalcNewAmount.set(+(event.target as HTMLInputElement).value);
-  }
-
   handleRecalcFromMonthChange(event: Event): void {
     this.recalcFromMonth.set(+(event.target as HTMLInputElement).value);
   }
@@ -487,12 +496,17 @@ export class MonthEntriesComponent {
   confirmRecalculate(): void {
     const billId = this.recalcBillId();
     if (!billId || this.recalculating()) return;
+    const amount = this.recalcNewAmount();
+    if (amount === null) {
+      this.recalcError.set('Informe um valor.');
+      return;
+    }
 
     this.recalculating.set(true);
     this.recalcError.set(null);
     this.recalcResult.set(null);
 
-    this.billsService.recalculate(billId, this.recalcFromYear(), this.recalcFromMonth(), this.recalcNewAmount()).subscribe({
+    this.billsService.recalculate(billId, this.recalcFromYear(), this.recalcFromMonth(), amount).subscribe({
       next: (result) => {
         this.recalculating.set(false);
         this.recalcResult.set(result);
@@ -581,6 +595,14 @@ export class MonthEntriesComponent {
       current.add(entry);
     }
     this.selectedIncomeEntries.set(current);
+  }
+
+  toggleBillFilter(filter: 'paid' | 'unpaid'): void {
+    this.billFilter.update((current) => current === filter ? null : filter);
+  }
+
+  toggleIncomeFilter(filter: 'received' | 'unreceived'): void {
+    this.incomeFilter.update((current) => current === filter ? null : filter);
   }
 
   // --- Formatting helpers ---

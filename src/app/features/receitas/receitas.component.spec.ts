@@ -36,6 +36,20 @@ describe('ReceitasComponent', () => {
     };
   });
 
+  it('submits the entered cents as a numeric income amount', () => {
+    createComponent();
+    const fixture = TestBed.createComponent(ReceitasComponent);
+    const component = fixture.componentInstance;
+    component.form.patchValue({ name: 'Salário' });
+    serviceMock.create = vi.fn(() => of(incomes[0]));
+    fixture.detectChanges();
+    const input = fixture.nativeElement.querySelector('[formControlName="defaultAmount"]') as HTMLInputElement;
+    input.value = '12025';
+    input.dispatchEvent(new Event('input'));
+    component.submit();
+    expect(serviceMock.create).toHaveBeenCalledWith(expect.objectContaining({ defaultAmount: 120.25 }));
+  });
+
   it('loads active incomes on init', () => {
     const component = createComponent();
     expect(serviceMock.list).toHaveBeenCalled();

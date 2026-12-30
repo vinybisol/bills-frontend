@@ -2,10 +2,11 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { ReceitasService, type Income } from '../../core/api/receitas.service';
+import { MoneyInputDirective } from '../../shared/money-input.directive';
 
 @Component({
   selector: 'app-receitas',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, MoneyInputDirective],
   templateUrl: './receitas.component.html',
   styleUrl: './receitas.component.scss',
 })
