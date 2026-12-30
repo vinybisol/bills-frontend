@@ -1,0 +1,115 @@
+@if (bill(); as bill) {
+    <div class="entry-card" [class.entry-paid]="bill.paid">
+      <div class="entry-main">
+        <label class="item-row">
+          @if(selectionMode()){
+          <input type="checkbox" [attr.aria-label]="'Selecionar ' + bill.name" (change)="selected.emit()">
+          }
+          <span class="entry-name">{{ bill.name }}</span>
+        </label>
+        <span class="entry-category">{{ bill.category }}</span>
+      </div>
+
+      <div class="entry-amounts">
+        <span class="amount-planned">R$ {{ formatAmount(bill.plannedAmount) }}</span>
+        @if (bill.actualAmount !== null) {
+        <span class="amount-actual">R$ {{ formatAmount(bill.actualAmount) }}</span>
+        }
+        @if (bill.paid) {
+        <span class="locked-indicator" aria-label="Lançamento congelado"
+          title="Pago — desfaça para editar">&#128274;</span>
+        }
+      </div>
+
+      <div class="entry-meta">
+        @if (bill.splitRatio < 1) { <span class="split-badge">{{ formatSplit(bill.splitRatio) }} · Minha parte: R$ {{
+          formatAmount(bill.myShare) }}</span>
+          @if (bill.person) {
+          <span class="person-badge">{{ bill.person }}</span>
+          }
+          @if (bill.receivable) {
+          <span class="receivable-badge" [class.received]="bill.received">
+            {{ bill.received ? 'Recebido' : 'A receber' }}
+          </span>
+          }
+          }
+          <span class="status-badge" [class.status-paid]="bill.paid" [class.status-pending]="!bill.paid">
+            {{ bill.paid ? 'Pago' : 'Pendente' }}
+          </span>
+      </div>
+
+      <div class="entry-actions">
+        @if (!bill.paid) {
+        <button class="pay-entry-btn" (click)="pay.emit()">
+          Marcar pago
+        </button>
+        <button class="reajust-entry-btn" (click)="recalculate.emit()"
+          aria-label="Reajustar a partir deste mês">
+          Reajustar
+        </button>
+        <button class="edit-entry-btn" (click)="edit.emit()"
+          aria-label="Editar valores">
+          Editar
+        </button>
+        <button class="delete-entry-btn" (click)="remove.emit()" aria-label="Remover lançamento">
+          &#128465;
+        </button>
+        } @else {
+        <button class="unpay-entry-btn" (click)="unpay.emit()">
+          Desfazer pagamento
+        </button>
+        }
+      </div>
+    </div>
+}
+
+@if (income(); as income) {
+    <div class="entry-card" [class.entry-received]="income.received">
+      <div class="entry-main">
+        <label class="item-row">
+          @if(selectionMode()){
+          <input type="checkbox" [attr.aria-label]="'Selecionar ' + income.name"
+            (change)="selected.emit()">
+          }
+          <span class="entry-name">{{ income.name }}</span>
+        </label>
+      </div>
+
+      <div class="entry-amounts">
+        <span class="amount-planned">R$ {{ formatAmount(income.plannedAmount) }}</span>
+        @if (income.actualAmount !== null) {
+        <span class="amount-actual">R$ {{ formatAmount(income.actualAmount) }}</span>
+        }
+        @if (income.received) {
+        <span class="locked-indicator" aria-label="Lançamento congelado"
+          title="Recebido — desfaça para editar">&#128274;</span>
+        }
+      </div>
+
+      <div class="entry-meta">
+        <span class="status-badge" [class.status-paid]="income.received" [class.status-pending]="!income.received">
+          {{ income.received ? 'Recebido' : 'Pendente' }}
+        </span>
+      </div>
+
+      <div class="entry-actions">
+        @if (!income.received) {
+        <button class="pay-entry-btn" (click)="pay.emit()">
+          Marcar recebido
+        </button>
+        <button class="edit-entry-btn"
+          (click)="edit.emit()"
+          aria-label="Editar valores">
+          Editar
+        </button>
+        <button class="delete-entry-btn" (click)="remove.emit()" aria-label="Remover lançamento">
+          &#128465;
+        </button>
+        } @else {
+        <button class="unpay-entry-btn" (click)="unpay.emit()">
+          Desfazer recebimento
+        </button>
+        }
+      </div>
+    </div>
+}

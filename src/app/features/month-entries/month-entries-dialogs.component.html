@@ -1,0 +1,298 @@
+<!-- Generate year dialog (mobile bottom sheet) -->
+@if (context().showGenerateDialog()) {
+<div class="dialog-overlay" (click)="context().closeGenerateDialog()" role="presentation">
+  <div class="dialog-sheet" (click)="$event.stopPropagation()" role="dialog" aria-modal="true"
+    aria-labelledby="dialog-title">
+
+    <!-- Success state -->
+    @if (context().generateResult()) {
+    <div class="dialog-success">
+      <p class="success-title">&#10003; Ano gerado com sucesso!</p>
+      <p class="success-detail">
+        {{ context().generateResult()!.billEntriesCreated }} despesa(s) e
+        {{ context().generateResult()!.incomeEntriesCreated }} receita(s) geradas para {{ context().generateResult()!.year }}.
+        @if (context().generateResult()!.skipped > 0) {
+        {{ context().generateResult()!.skipped }} lançamento(s) já existiam e foram mantidos.
+        }
+      </p>
+      <button class="dialog-close-btn" (click)="context().closeGenerateDialog()">Fechar</button>
+    </div>
+    } @else {
+    <!-- Confirmation state -->
+    <h2 id="dialog-title" class="dialog-title">Gerar lançamentos do ano</h2>
+
+    <p class="dialog-body">
+      Esta ação gera as despesas e receitas recorrentes para todos os 12 meses do ano selecionado.
+      Lançamentos já existentes ou pagos não são afetados.
+    </p>
+
+    <!-- Year selector -->
+    <div class="year-selector">
+      <button class="year-option" [class.year-selected]="context().generateTargetYear() === context().currentYear"
+        (click)="context().generateTargetYear.set(context().currentYear)">
+        {{ context().currentYear }}
+      </button>
+      <button class="year-option" [class.year-selected]="context().generateTargetYear() === context().nextYear"
+        (click)="context().generateTargetYear.set(context().nextYear)">
+        {{ context().nextYear }} (virada de ano)
+      </button>
+    </div>
+
+    <!-- Error -->
+    @if (context().generateError()) {
+    <p class="dialog-error">{{ context().generateError() }}</p>
+    }
+
+    <!-- Actions -->
+    <div class="dialog-actions">
+      <button class="dialog-cancel-btn" (click)="context().closeGenerateDialog()" [disabled]="context().generating()">
+        Cancelar
+      </button>
+      <button class="dialog-confirm-btn" (click)="context().confirmGenerate()" [disabled]="context().generating()">
+        @if (context().generating()) {
+        Gerando…
+        } @else {
+        Gerar {{ context().generateTargetYear() }}
+        }
+      </button>
+    </div>
+    }
+  </div>
+</div>
+}
+
+<!-- Add one-off entry dialog (mobile bottom sheet) -->
+@if (context().showAddAvulsoDialog()) {
+<div class="dialog-overlay" (click)="context().closeAddAvulsoDialog()" role="presentation">
+  <div class="dialog-sheet" (click)="$event.stopPropagation()" role="dialog" aria-modal="true"
+    aria-labelledby="add-avulso-title">
+    <h2 id="add-avulso-title" class="dialog-title">
+      Adicionar {{ context().addAvulsoType() === 'bill' ? 'despesa' : 'receita' }} avulsa
+    </h2>
+
+    <!-- Template select -->
+    <div class="form-field">
+      <label class="form-label" for="template-select">
+        {{ context().addAvulsoType() === 'bill' ? 'Conta' : 'Receita' }}
+      </label>
+      <select id="template-select" class="form-select" [value]="context().selectedTemplateId()"
+        (change)="context().handleTemplateSelectChange($event)">
+        <option value="">Selecione…</option>
+        @if (context().addAvulsoType() === 'bill') {
+        @for (bill of context().oneOffBills(); track bill.id) {
+        <option [value]="bill.id">{{ bill.name }}</option>
+        }
+        } @else {
+        @for (income of context().oneOffIncomes(); track income.id) {
+        <option [value]="income.id">{{ income.name }}</option>
+        }
+        }
+      </select>
+    </div>
+
+    <!-- Amount -->
+    <div class="form-field">
+      <label class="form-label" for="avulso-amount">Valor (R$)</label>
+      <input id="avulso-amount" class="form-input" appMoney
+        [ngModel]="context().addAvulsoAmount()" (ngModelChange)="context().addAvulsoAmount.set($event)" />
+    </div>
+
+    @if (context().addAvulsoError()) {
+    <p class="dialog-error">{{ context().addAvulsoError() }}</p>
+    }
+
+    <div class="dialog-actions">
+      <button class="dialog-cancel-btn" (click)="context().closeAddAvulsoDialog()" [disabled]="context().addAvulsoSubmitting()">
+        Cancelar
+      </button>
+      <button class="dialog-confirm-btn" (click)="context().confirmAddAvulso()"
+        [disabled]="context().addAvulsoSubmitting() || !context().selectedTemplateId()">
+        @if (context().addAvulsoSubmitting()) { Adicionando… } @else { Adicionar }
+      </button>
+    </div>
+  </div>
+</div>
+}
+
+<!-- Pay / receive dialog (mobile bottom sheet) -->
+@if (context().payDialogId()) {
+<div class="dialog-overlay" (click)="context().cancelPay()" role="presentation">
+  <div class="dialog-sheet" (click)="$event.stopPropagation()" role="dialog" aria-modal="true"
+    aria-labelledby="pay-dialog-title">
+    <h2 id="pay-dialog-title" class="dialog-title">
+      {{ context().payDialogType() === 'bill' ? 'Marcar despesa como paga' : 'Marcar receita como recebida' }}
+    </h2>
+
+    <div class="form-field">
+      <label class="form-label" for="pay-amount">
+        Valor {{ context().payDialogType() === 'bill' ? 'pago' : 'recebido' }} (R$)
+      </label>
+      <input id="pay-amount" class="form-input" appMoney
+        [ngModel]="context().payActualAmount()" (ngModelChange)="context().payActualAmount.set($event)" />
+    </div>
+
+    @if (context().payError()) {
+    <p class="dialog-error">{{ context().payError() }}</p>
+    }
+
+    <div class="dialog-actions">
+      <button class="dialog-cancel-btn" (click)="context().cancelPay()" [disabled]="context().paying()">
+        Cancelar
+      </button>
+      <button class="dialog-confirm-btn dialog-green-btn" (click)="context().confirmPay()" [disabled]="context().paying()">
+        @if (context().paying()) { Salvando… } @else { Confirmar }
+      </button>
+    </div>
+  </div>
+</div>
+}
+
+<!-- Unpay / unreceive confirmation dialog -->
+@if (context().unpayConfirmId()) {
+<div class="dialog-overlay" (click)="context().cancelUnpay()" role="presentation">
+  <div class="dialog-sheet" (click)="$event.stopPropagation()" role="dialog" aria-modal="true"
+    aria-labelledby="unpay-title">
+    <h2 id="unpay-title" class="dialog-title">
+      {{ context().unpayConfirmType() === 'bill' ? 'Desfazer pagamento' : 'Desfazer recebimento' }}
+    </h2>
+
+    <p class="dialog-body">
+      {{ context().unpayConfirmType() === 'bill'
+      ? 'O lançamento voltará a ficar pendente e poderá ser editado.'
+      : 'A receita voltará a ficar pendente e poderá ser editada.' }}
+    </p>
+
+    @if (context().unpayError()) {
+    <p class="dialog-error">{{ context().unpayError() }}</p>
+    }
+
+    <div class="dialog-actions">
+      <button class="dialog-cancel-btn" (click)="context().cancelUnpay()" [disabled]="context().unpaying()">
+        Cancelar
+      </button>
+      <button class="dialog-confirm-btn" (click)="context().confirmUnpay()" [disabled]="context().unpaying()">
+        @if (context().unpaying()) { Desfazendo… } @else { Desfazer }
+      </button>
+    </div>
+  </div>
+</div>
+}
+
+<!-- Delete confirmation dialog -->
+@if (context().deleteConfirmId()) {
+<div class="dialog-overlay" (click)="context().cancelDelete()" role="presentation">
+  <div class="dialog-sheet" (click)="$event.stopPropagation()" role="dialog" aria-modal="true"
+    aria-labelledby="delete-title">
+    <h2 id="delete-title" class="dialog-title">Remover lançamento</h2>
+
+    <p class="dialog-body">Tem certeza que deseja remover este lançamento?</p>
+
+    @if (context().deleteError()) {
+    <p class="dialog-error">{{ context().deleteError() }}</p>
+    }
+
+    <div class="dialog-actions">
+      <button class="dialog-cancel-btn" (click)="context().cancelDelete()" [disabled]="context().deleting()">
+        Cancelar
+      </button>
+      <button class="dialog-confirm-btn dialog-danger-btn" (click)="context().confirmDelete()" [disabled]="context().deleting()">
+        @if (context().deleting()) { Removendo… } @else { Remover }
+      </button>
+    </div>
+  </div>
+</div>
+}
+
+<!-- Edit entry dialog (PATCH planned/actual for unpaid entries) -->
+@if (context().editEntryId()) {
+<div class="dialog-overlay" (click)="context().cancelEdit()" role="presentation">
+  <div class="dialog-sheet" (click)="$event.stopPropagation()" role="dialog" aria-modal="true"
+    aria-labelledby="edit-title">
+    <h2 id="edit-title" class="dialog-title">
+      Editar {{ context().editEntryType() === 'bill' ? 'despesa' : 'receita' }}
+    </h2>
+
+    <div class="form-field">
+      <label class="form-label" for="edit-planned">Valor previsto (R$)</label>
+      <input id="edit-planned" class="form-input" appMoney
+        [ngModel]="context().editPlannedAmount()" (ngModelChange)="context().editPlannedAmount.set($event)" />
+    </div>
+
+    <div class="form-field">
+      <label class="form-label" for="edit-actual">Valor real (R$, opcional)</label>
+      <input id="edit-actual" class="form-input" appMoney
+        [ngModel]="context().editActualAmount()" (ngModelChange)="context().editActualAmount.set($event)" />
+    </div>
+
+    @if (context().editError()) {
+    <p class="dialog-error">{{ context().editError() }}</p>
+    }
+
+    <div class="dialog-actions">
+      <button class="dialog-cancel-btn" (click)="context().cancelEdit()" [disabled]="context().editing()">
+        Cancelar
+      </button>
+      <button class="dialog-confirm-btn dialog-green-btn" (click)="context().confirmEdit()" [disabled]="context().editing()">
+        @if (context().editing()) { Salvando… } @else { Salvar }
+      </button>
+    </div>
+  </div>
+</div>
+}
+
+<!-- Recalculate (reajuste) dialog -->
+@if (context().recalcBillId()) {
+<div class="dialog-overlay" (click)="context().cancelRecalculate()" role="presentation">
+  <div class="dialog-sheet" (click)="$event.stopPropagation()" role="dialog" aria-modal="true"
+    aria-labelledby="recalc-title">
+    <h2 id="recalc-title" class="dialog-title">Reajustar a partir deste mês</h2>
+
+    <p class="dialog-body recalc-hint">
+      O novo valor será aplicado de
+      <strong>{{ context().recalcFromMonth() }}/{{ context().recalcFromYear() }}</strong>
+      até dezembro, exceto meses já pagos.
+    </p>
+
+    <div class="form-field">
+      <label class="form-label" for="recalc-amount">Novo valor (R$)</label>
+      <input id="recalc-amount" class="form-input" appMoney
+        [ngModel]="context().recalcNewAmount()" (ngModelChange)="context().recalcNewAmount.set($event)" />
+    </div>
+
+    <div class="recalc-period">
+      <div class="form-field">
+        <label class="form-label" for="recalc-month">A partir do mês</label>
+        <input id="recalc-month" type="number" class="form-input" min="1" max="12" [value]="context().recalcFromMonth()"
+          (input)="context().handleRecalcFromMonthChange($event)" />
+      </div>
+      <div class="form-field">
+        <label class="form-label" for="recalc-year">Ano</label>
+        <input id="recalc-year" type="number" class="form-input" [value]="context().recalcFromYear()"
+          (input)="context().handleRecalcFromYearChange($event)" />
+      </div>
+    </div>
+
+    @if (context().recalcResult()) {
+    <p class="dialog-success">
+      ✓ {{ context().recalcResult()!.updatedEntries }} {{ context().recalcResult()!.updatedEntries === 1 ? 'mês atualizado' : 'meses
+      atualizados' }}@if (context().recalcResult()!.skippedPaid > 0) {, {{ context().recalcResult()!.skippedPaid }} pulados por já pagos}.
+    </p>
+    }
+
+    @if (context().recalcError()) {
+    <p class="dialog-error">{{ context().recalcError() }}</p>
+    }
+
+    <div class="dialog-actions">
+      <button class="dialog-cancel-btn" (click)="context().cancelRecalculate()" [disabled]="context().recalculating()">
+        @if (context().recalcResult()) { Fechar } @else { Cancelar }
+      </button>
+      @if (!context().recalcResult()) {
+      <button class="dialog-confirm-btn dialog-green-btn" (click)="context().confirmRecalculate()" [disabled]="context().recalculating()">
+        @if (context().recalculating()) { Aplicando… } @else { Aplicar reajuste }
+      </button>
+      }
+    </div>
+  </div>
+</div>
+}
