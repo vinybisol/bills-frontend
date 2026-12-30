@@ -6,8 +6,9 @@ As ADRs de imagens de container do backend nao exigem uso de containers no front
 
 ## Sequencia
 
-1. Crie `feature/<nome>` a partir de `develop` e abra PR para `develop`.
-   Exija revisao humana, build e testes verdes; prefira squash.
+1. Atualize `develop`, crie `feature/<nome>` a partir dela e abra PR para
+   `develop`. Use nome descritivo em kebab-case; exija revisao humana, build e
+   testes verdes; prefira squash.
 2. Para uma release, abra PR `develop` → `main`, revise o conteudo e aguarde o CI.
    Faca merge commit. Merge em `main` nao publica.
 3. Crie uma tag **anotada** `vX.Y.Z` no commit de release de `main` e envie a tag.

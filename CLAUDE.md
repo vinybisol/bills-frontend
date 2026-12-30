@@ -21,27 +21,20 @@ App web mobile-first do sistema de orçamento pessoal. Este arquivo define como 
 
 ## Git flow
 
-- Branches permanentes: `main` (produção) e `develop` (integração).
-- **Todo trabalho** acontece em branch própria a partir de `develop`:
-  - Padrão: `feature/[nome-da-implementacao]` (kebab-case, descritivo).
-- PRs são abertos **de** `feature/...` **para** `develop`.
-- `main` recebe merge de `develop` em releases ou de `hotfix/*` em correções urgentes.
-- O fluxo de release, hotfix e deploy está em [`docs/fluxo-git.md`](./docs/fluxo-git.md).
-  `develop` não publica; produção exige candidato aprovado e execução manual.
+Consulte [`docs/fluxo-git.md`](./docs/fluxo-git.md) para criação de branches,
+PRs, releases, hotfixes e deploy.
 
 ## Ciclo de trabalho por issue
 
-1. Sempre use a branch `develop` como base.
-2. Baixe ou atualize ela localmente.
-3. Selecione a issue atribuída (ou a próxima da fila de onboarding).
-4. Crie a branch `feature/[nome]` a partir de `develop`.
-5. Implemente, com testes unitários.
-6. Rode `ng test` — só prossiga se tudo passar.
-7. Faça commit e push da branch.
-8. Abra o PR para `develop`, referenciando a issue (`Closes #<n>`).
-9. **Pare e aguarde a aprovação humana do PR.** Não faça merge sozinho.
-10. Após o PR ser aprovado e mergeado, a issue é fechada.
-11. Pegue a próxima issue e repita.
+1. Selecione a issue atribuída (ou a próxima da fila de onboarding).
+2. Crie a branch conforme [`docs/fluxo-git.md`](./docs/fluxo-git.md).
+3. Implemente, com testes unitários.
+4. Rode `ng test` — só prossiga se tudo passar.
+5. Faça commit e push da branch.
+6. Abra o PR, referenciando a issue (`Closes #<n>`).
+7. **Pare e aguarde a aprovação humana do PR.** Não faça merge sozinho.
+8. Após o PR ser aprovado e mergeado, a issue é fechada.
+9. Pegue a próxima issue e repita.
 
 ## Convenções
 
