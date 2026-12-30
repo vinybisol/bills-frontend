@@ -1,4 +1,4 @@
-[![Deploy to Firebase Hosting](https://github.com/vinybisol/bills-frontend/actions/workflows/deploy.yml/badge.svg)](https://github.com/vinybisol/bills-frontend/actions/workflows/deploy.yml)
+[![CI](https://github.com/vinybisol/bills-frontend/actions/workflows/ci.yml/badge.svg)](https://github.com/vinybisol/bills-frontend/actions/workflows/ci.yml)
 
 # Orçamento Pessoal — Frontend
 
@@ -11,7 +11,7 @@ Firebase Hosting). As regras de trabalho do repositório estão em [`CLAUDE.md`]
 - **Firebase Auth** (e-mail/senha) — login no front; o ID token vai no header
   `Authorization: Bearer <token>` e a API valida.
 - **Vitest** — runner de testes unitários (padrão do Angular 22).
-- **Firebase Hosting** — deploy automático no merge em `develop`.
+- **Firebase Hosting** — release por tag e deploy manual em produção; sem deploy de `develop`.
 
 ## Arquitetura
 
@@ -42,7 +42,7 @@ a API responde e exibimos `app_user.id`.
 
 ## Setup local
 
-> Pré-requisito: **Node 22+**.
+> Pré-requisito: **Node 22.22.3+** (ou outra versão compatível com Angular 22).
 
 ```bash
 npm install
@@ -71,15 +71,21 @@ npm start            # ng serve → http://localhost:4200
 ## CI/CD (GitHub Actions)
 
 - **`.github/workflows/ci.yml`** — em todo push/PR: `npm ci` → build → testes.
-- **`.github/workflows/deploy.yml`** — em push para `develop`: gera o `environment.ts` de
-  produção a partir dos secrets, faz o build e publica no Firebase Hosting.
+- **`.github/workflows/release-candidate.yml`** — em tag `v*`: valida a release,
+  roda testes e gera o build de produção, sem publicar.
+- **`.github/workflows/deploy.yml`** — execução manual em `main`: valida o candidato
+  e publica seu artefato no Firebase Hosting.
+
+O procedimento, as verificações humanas e as limitações estão em
+[`docs/fluxo-git.md`](./docs/fluxo-git.md).
 
 ### Secrets necessários no repositório (Settings → Secrets → Actions)
 
 | Secret | Origem |
 |---|---|
 | `FIREBASE_API_KEY`, `FIREBASE_AUTH_DOMAIN`, `FIREBASE_PROJECT_ID`, `FIREBASE_APP_ID` | config do Web App |
-| `API_BASE_URL` | URL base da API (expõe `GET /health`) |
 | `FIREBASE_SERVICE_ACCOUNT` | JSON de service account com permissão de deploy no Hosting |
 
-Atualize também o `projectId` em [`.firebaserc`](./.firebaserc).
+Configure também a variável de Actions `API_BASE_URL` com a URL base da API.
+O secret `FIREBASE_PROJECT_ID` seleciona o projeto do deploy, independentemente do
+default em [`.firebaserc`](./.firebaserc).
