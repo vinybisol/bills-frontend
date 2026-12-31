@@ -57,6 +57,17 @@ jobs:
           github-token: ${{ github.token }}
           run-id: ${{ inputs.candidate_run_id }}
 
+      - name: Inject the API origin into firebase.json's CSP
+        env:
+          API_BASE_URL: ${{ vars.API_BASE_URL }}
+        run: |
+          test -n "$API_BASE_URL"
+          # CSP source expressions must be an origin: keep scheme://host[:port], drop any path or trailing slash.
+          API_ORIGIN="$(printf '%s' "$API_BASE_URL" | sed -E 's#^(https?://[^/]+).*$#\1#')"
+          export API_ORIGIN
+          envsubst '$API_ORIGIN' < firebase.json > firebase.json.tmp
+          mv firebase.json.tmp firebase.json
+
       - name: Deploy candidate to Firebase Hosting
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}

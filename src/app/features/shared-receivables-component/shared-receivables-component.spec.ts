@@ -1,6 +1,7 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpErrorResponse } from '@angular/common/http';
 import { LOCALE_ID } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { registerLocaleData } from '@angular/common';
 import localePt from '@angular/common/locales/pt';
 import { of, throwError } from 'rxjs';
@@ -32,17 +33,17 @@ describe('SharedReceivablesComponent', () => {
     totalPendenteGeral: 100,
   };
 
-  async function render(): Promise<HTMLElement> {
+  async function render(fragment: string | null = `token=${token}`): Promise<HTMLElement> {
     TestBed.configureTestingModule({
       imports: [SharedReceivablesComponent],
       providers: [
         { provide: LOCALE_ID, useValue: 'pt-BR' },
         { provide: SharedReceivablesService, useValue: serviceMock },
+        { provide: ActivatedRoute, useValue: { fragment: of(fragment) } },
       ],
     });
 
     fixture = TestBed.createComponent(SharedReceivablesComponent);
-    fixture.componentRef.setInput('token', token);
     fixture.detectChanges();
     await fixture.whenStable();
     fixture.detectChanges();
@@ -59,7 +60,7 @@ describe('SharedReceivablesComponent', () => {
     serviceMock = { getByToken: vi.fn(() => of(structuredClone(response))) };
   });
 
-  it('loads the receivables of the route token and renders the API totals', async () => {
+  it('loads the receivables for the token in the URL fragment and renders the API totals', async () => {
     const element = await render();
 
     expect(serviceMock.getByToken).toHaveBeenCalledWith(token);
@@ -70,6 +71,13 @@ describe('SharedReceivablesComponent', () => {
     expect(element.textContent).toContain('Já pago: R$ 25,50');
     expect(element.textContent).toContain('Internet');
     expect(element.querySelector('.item-status.received')?.textContent?.trim()).toBe('Pago');
+  });
+
+  it('shows the invalid-link message when there is no token in the fragment', async () => {
+    const element = await render(null);
+
+    expect(serviceMock.getByToken).not.toHaveBeenCalled();
+    expect(element.textContent).toContain('Link inválido');
   });
 
   it('shows the empty state when nothing is owed in the month', async () => {
@@ -118,3 +126,4 @@ describe('SharedReceivablesComponent', () => {
     expect(fixture.componentInstance.formatAmount(1234.5)).toBe('1.234,50');
   });
 });
+

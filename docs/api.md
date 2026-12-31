@@ -37,11 +37,11 @@ Todos os endpoints vivem sob o prefixo **`/api/v1`** (base URL centralizada em `
 - `GET /api/v1/persons/access-links` → [{id, personName, expiresAt, revokeAt}] (204 quando vazio → tratado como lista vazia).
 - `POST /api/v1/persons/access-links` {personId, expiresAt?} → {token}. `expiresAt` null = nunca expira. O `token` só vem nesta resposta. 400 expiração no passado; 404 pessoa inexistente/inativa; 409 pessoa já tem link.
 - `PUT /api/v1/persons/access-links/{id}/revoke` → 204 (idempotente).
-- `GET /api/v1/bills/shared?token=` — **anônimo**. → 200 com o mesmo formato de "A receber" do mês corrente, restrito à pessoa do link. 400 token malformado/assinatura inválida; 403 link expirado ou revogado; 404 link inexistente. Consumido por `SharedReceivablesService`.
+- `GET /api/v1/bills/shared` com o token no header `X-Share-Token` — **anônimo**. → 200 com o mesmo formato de "A receber" do mês corrente, restrito à pessoa do link. 400 token malformado/assinatura inválida; 403 link expirado ou revogado; 404 link inexistente. Consumido por `SharedReceivablesService` (o token nunca vai na URL/query string).
 
 ## Histórico de conta
 - `GET /api/v1/bills/{billId}/history?...` → {header, summary, items(com variation)}.
 
 ## Erros a tratar na UI
 - 401 → sessão/login. 409 → imutabilidade ("desfaça para editar") ou duplicado. 400 → validação. 404 → recurso inexistente.
-- Cold start Azure F1: primeira chamada pode falhar por timeout → botão "tentar novamente".
+- Cold start da API: primeira chamada pode falhar por timeout → botão "tentar novamente".
