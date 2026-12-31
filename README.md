@@ -45,8 +45,8 @@ npm start
 ```
 
 Acesse `http://localhost:4200`. O arquivo versionado `environment.ts` contém
-valores vazios; o build de produção local não fica configurado para autenticação
-ou API até que receba uma configuração apropriada. Não versione credenciais privadas.
+valores vazios; um build de produção local com esses valores exibe uma mensagem
+de erro e não inicia o aplicativo. Não versione credenciais privadas.
 
 ## Comandos
 
@@ -64,8 +64,24 @@ O CI executa instalação, testes dos scripts de release, build e testes unitár
 O fluxo e as instruções operacionais estão em
 [`docs/fluxo-git.md`](./docs/fluxo-git.md).
 
-Para gerar a configuração do build de release, o GitHub Actions usa os secrets
+Para gerar `environment.ts` antes do build de release, o GitHub Actions usa as variáveis
 `FIREBASE_API_KEY`, `FIREBASE_AUTH_DOMAIN`, `FIREBASE_PROJECT_ID`,
-`FIREBASE_APP_ID` e a variável `API_BASE_URL`. O deploy também usa o secret
-`FIREBASE_SERVICE_ACCOUNT`. A configuração de cliente Firebase e a URL da API
-ficam visíveis no aplicativo distribuído; não inclua credenciais privadas nelas.
+`FIREBASE_APP_ID` e `API_BASE_URL`. O deploy usa a variável `FIREBASE_PROJECT_ID`
+e o secret `FIREBASE_SERVICE_ACCOUNT`. A configuração de cliente Firebase e a URL
+da API ficam visíveis no aplicativo distribuído; não inclua credenciais privadas nelas.
+
+Na inicialização, o aplicativo verifica os campos obrigatórios do Firebase e a URL
+HTTP/HTTPS da API. Se estiverem ausentes ou inválidos, exibe uma mensagem sem
+valores e não inicia o Angular. O build e os testes do candidato não validam a
+configuração efetiva: valores ausentes ou inválidos podem passar pelo build, e uma
+execução verde não garante que o aplicativo iniciará.
+A configuração é incorporada ao bundle; para alterá-la, é necessário gerar outro
+candidato. O deploy publica o artefato do candidato sem reconstruí-lo.
+
+Para verificar o candidato antes do deploy, baixe o artefato dessa execução no
+GitHub Actions, extraia-o e sirva a pasta extraída localmente por HTTP, por exemplo
+com `python -m http.server 8080`. Abra `http://localhost:8080/` e confirme que a
+aplicação inicia sem a mensagem de configuração inválida. A configuração aponta
+para os serviços reais: evite ações que alterem dados. Verificar login ou API
+localmente pode exigir domínio autorizado no Firebase e CORS na API; essa
+verificação não substitui um preview no Hosting nem garante conectividade em produção.

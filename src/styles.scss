@@ -91,6 +91,16 @@ body {
     env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
 
+.startup-error {
+  max-width: 32rem;
+  margin: 4rem auto;
+  padding: 1.5rem;
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
 button {
   font: inherit;
   cursor: pointer;

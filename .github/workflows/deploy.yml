@@ -60,7 +60,7 @@ jobs:
       - name: Deploy candidate to Firebase Hosting
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
-          FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
+          FIREBASE_PROJECT_ID: ${{ vars.FIREBASE_PROJECT_ID }}
         run: |
           test -n "$FIREBASE_SERVICE_ACCOUNT"
           test -n "$FIREBASE_PROJECT_ID"
