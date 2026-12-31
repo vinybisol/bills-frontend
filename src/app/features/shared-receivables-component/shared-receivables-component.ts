@@ -1,13 +1,18 @@
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { rxResource } from '@angular/core/rxjs-interop';
+import { rxResource, toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute } from '@angular/router';
+import { throwError } from 'rxjs';
 import type { ReceivablePerson } from '../../core/api/receivables.service';
 import { SharedReceivablesService } from '../../core/api/shared-receivables-service';
 
 /**
- * Public, read-only page (`/shared/receivables/:token`) opened from a shared link:
+ * Public, read-only page (`/shared/receivables`) opened from a shared link:
  * shows what the link's person owes in the current month. Totals come from the API.
+ *
+ * The token travels in the URL **fragment** (`#token=...`), not as a path segment or query
+ * param, so it is never sent to the server by the browser or captured by access logs.
  */
 @Component({
   selector: 'app-shared-receivables',
@@ -17,13 +22,19 @@ import { SharedReceivablesService } from '../../core/api/shared-receivables-serv
 })
 export class SharedReceivablesComponent {
   private readonly service = inject(SharedReceivablesService);
+  private readonly route = inject(ActivatedRoute);
 
-  /** Bound from the `:token` route param (withComponentInputBinding). */
-  readonly token = input.required<string>();
+  private readonly fragment = toSignal(this.route.fragment, { initialValue: null });
+
+  /** Token parsed out of the `#token=...` URL fragment; null when absent/malformed. */
+  readonly token = computed(() => new URLSearchParams(this.fragment() ?? '').get('token'));
 
   protected readonly receivables = rxResource({
     params: () => this.token(),
-    stream: ({ params }) => this.service.getByToken(params),
+    stream: ({ params }) =>
+      params
+        ? this.service.getByToken(params)
+        : throwError(() => new HttpErrorResponse({ status: 400 })),
   });
 
   readonly byPerson = computed<ReceivablePerson[]>(() =>

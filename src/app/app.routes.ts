@@ -33,9 +33,10 @@ export const routes: Routes = [
       ),
   },
   // Public read-only page opened from a shared link. No guard: it must work whether
-  // or not the visitor (or the owner) is signed in.
+  // or not the visitor (or the owner) is signed in. The token travels in the URL
+  // fragment (#token=...), never as a path segment or query param.
   {
-    path: 'shared/receivables/:token',
+    path: 'shared/receivables',
     loadComponent: () =>
       import('./features/shared-receivables-component/shared-receivables-component').then(
         (m) => m.SharedReceivablesComponent,

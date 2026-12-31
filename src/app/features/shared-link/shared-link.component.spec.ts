@@ -171,11 +171,11 @@ describe('SharedLinkComponent', () => {
     expect(component.createdToken()).toBeNull();
   });
 
-  it('builds the public link from the token', async () => {
+  it('builds the public link from the token using the URL fragment', async () => {
     const component = await createComponent();
     component.createdToken.set('tok-123');
 
-    expect(component.createdLink()).toBe(`${location.origin}/shared/receivables/tok-123`);
+    expect(component.createdLink()).toBe(`${location.origin}/shared/receivables#token=tok-123`);
   });
 
   it('copies the link to the clipboard', async () => {
@@ -186,7 +186,7 @@ describe('SharedLinkComponent', () => {
 
     await component.copyLink();
 
-    expect(writeText).toHaveBeenCalledWith(`${location.origin}/shared/receivables/tok-123`);
+    expect(writeText).toHaveBeenCalledWith(`${location.origin}/shared/receivables#token=tok-123`);
     expect(component.copied()).toBe(true);
   });
 

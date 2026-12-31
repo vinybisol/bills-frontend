@@ -52,15 +52,19 @@ impede a publicacao; uma nova execucao do candidato exige nova avaliacao humana.
   `v*` contra alteracao e exclusao e restringem sua criacao. Administradores
   ainda podem alterar as regras e os workflows.
 - Nao ha canal de preview: o candidato valida build e testes, nao o comportamento
-  real no Hosting. Revise cuidadosamente antes de executar a publicacao manual.
+  real no Hosting nem a configuracao efetiva. Uma configuracao ausente ou invalida
+  pode passar pelo build e sera verificada na inicializacao. Verifique o artefato
+  localmente como descrito no README e revise antes da publicacao manual.
 - O repositorio e publico. O build e seu artefato contem a configuracao de cliente
   Firebase e a URL da API; nao inclua neles credenciais privadas. Revise separadamente
   os acessos de escrita, Actions e Firebase.
-- O projeto de destino vem do secret `FIREBASE_PROJECT_ID`, que sobrescreve o
+- O projeto de destino vem da variavel `FIREBASE_PROJECT_ID`, que sobrescreve o
   default de `.firebaserc`; o responsavel confirmou que o deploy de `v0.0.3` foi
-  para producao. Nao divulgue o valor do secret.
-  A variavel `API_BASE_URL` e os secrets Firebase precisam estar configurados
-  antes do candidato; nao os altere entre o candidato e a publicacao.
+  para producao. As variaveis `FIREBASE_API_KEY`, `FIREBASE_AUTH_DOMAIN`,
+  `FIREBASE_PROJECT_ID`, `FIREBASE_APP_ID` e `API_BASE_URL` precisam estar
+  configuradas antes do candidato; o deploy tambem exige o secret
+  `FIREBASE_SERVICE_ACCOUNT`. A configuracao e incorporada ao bundle: altera-la
+  exige gerar outro candidato. Mantenha o projeto do deploy consistente com o do candidato.
 
 ## Back-merge automatico
 
