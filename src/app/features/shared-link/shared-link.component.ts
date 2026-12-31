@@ -55,10 +55,13 @@ export class SharedLinkComponent {
   readonly createdToken = signal<string | null>(null);
   readonly copied = signal(false);
 
-  /** Public URL (`/shared/receivables/:token`) to send to the person. */
+  /** Public URL (`/shared/receivables#token=...`). The token travels in the URL fragment
+   *  (never sent to the server or logged) rather than as a path segment or query param. */
   readonly createdLink = computed(() => {
     const token = this.createdToken();
-    return token ? `${this.document.location.origin}/shared/receivables/${encodeURIComponent(token)}` : null;
+    return token
+      ? `${this.document.location.origin}/shared/receivables#token=${encodeURIComponent(token)}`
+      : null;
   });
 
   /** Id of the link awaiting revoke confirmation, if any. */
