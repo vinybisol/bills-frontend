@@ -1,7 +1,7 @@
 /**
- * Template consumed by the deploy workflow via `envsubst`. The CI step exports the
- * Firebase config + API URL as environment variables and substitutes the ${...}
- * placeholders below to produce a real `environment.ts` at deploy time.
+ * Template consumed by the release candidate workflow via `envsubst`. The step
+ * exports the Firebase config + API URL and substitutes the ${...}
+ * placeholders below to produce a real `environment.ts` before the build.
  *
  * NOT used by local/CI builds — it only feeds `envsubst`. No secrets live here.
  */

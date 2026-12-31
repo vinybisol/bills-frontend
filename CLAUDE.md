@@ -9,10 +9,6 @@ App web mobile-first do sistema de orçamento pessoal. Este arquivo define como 
 - Testes: Vitest, via `ng test`
 - Deploy: Firebase Hosting
 
-## Agente e skills
-
-- **Sempre** use as skills de `angular-expert` para tarefas de código deste repo.
-
 ## Testes (obrigatório)
 
 - **Toda** tarefa que adiciona ou altera comportamento deve incluir **testes unitários** (componentes, serviços, lógica).
